@@ -27,6 +27,7 @@
   header.top h1{font-size:16px;margin:0;font-weight:600;color:var(--acc);letter-spacing:.3px}
   header.top{perspective:600px}
   html,body{overflow-x:hidden} .app{overflow-x:clip}
+  .sync-st{background:none;border:0;font-size:11px;color:var(--mut);padding:0}
   .hmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
   /* side emblems: spin in from the screen edges, then turn slowly like a coin */
   .side-emb{width:clamp(48px,15vw,72px);height:clamp(48px,15vw,72px);object-fit:contain;
@@ -141,6 +142,7 @@
     <img class="side-emb r" id="embR" alt="סמל יחידה">
     <div class="hmid">
       <h1 id="hdr">פלגה קלה 5252</h1>
+      <button class="sync-st" id="syncSt" data-go="report">⚪ לא מסונכרן</button>
       <button class="btn sm hidden" id="backBtn">→ חזרה</button>
     </div>
     <img class="side-emb l" id="embL" alt="סמל חיל התקשוב">
@@ -262,7 +264,9 @@ S.containers.forEach(c => {
   if (!has('ממסרי פחת')) c.items.push(it('חשמל','ממסרי פחת'));
   if (!has('משגוח')) c.items.push(it('חשמל','משגוח'));
 });
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { saveLocal(); if (window.syncPush) window.syncPush(); };
+const touch = i => { i.mt = Date.now(); };
 save();
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -281,7 +285,7 @@ function needInspector(){
 /* stamp item + container + report with inspector name and time */
 function stamp(c, items){
   const now = new Date().toISOString();
-  items.forEach(i => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; });
+  items.forEach(i => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i); });
   c.lastBy = S.meta.inspector; c.lastAt = now;
   S.meta.lastBy = S.meta.inspector; S.meta.lastAt = now; S.meta.date = now.slice(0,10);
   save();
@@ -440,6 +444,7 @@ function renderReport(){
       <div class="f"><label>הערות כלליות</label><textarea id="mNotes" rows="2">${esc(m.notes)}</textarea></div>
       <div class="sum"><span>סה"כ רכיבים: <b>${tot.t}</b></span><span>תקין: <b class="ok">${tot.ok}</b></span>
         <span>לא תקין: <b class="bad">${tot.bad}</b></span><span>לא נבדק: <b>${tot.t - tot.ok - tot.bad}</b></span></div>
+      <div class="share noprint" id="syncBox">${syncHTML()}</div>
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">שליחה וקליטה של דוחות</h3>
         <p class="sub" style="margin:0 0 8px">החייל שולח את הדוח בוואטסאפ, והמפקד קולט אותו לאפליקציה שלו.</p>
@@ -504,7 +509,7 @@ document.addEventListener('click', e => {
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
   if (t.id === 'addItem') return openDlg(null);
-  if (t.id === 'resetC') { if (confirm('לאפס את כל הסטטוסים וההערות במכולה זו? (מספרים סידוריים יישמרו)')) { S.containers[cur].items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; }); save(); renderDetail(); } return; }
+  if (t.id === 'resetC') { if (confirm('לאפס את כל הסטטוסים וההערות במכולה זו? (מספרים סידוריים יישמרו)')) { S.containers[cur].items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
   if (t.id === 'doPrint') return print();
   if (t.id === 'doCsv') return exportCsv();
   if (t.id === 'doBackup') return download(`גיבוי_בדיקות_5252_${S.meta.date}.json`, JSON.stringify(S, null, 1), 'application/json');
@@ -512,13 +517,22 @@ document.addEventListener('click', e => {
   if (t.id === 'doShareFile') return shareFile();
   if (t.id === 'doShareText') return shareText();
   if (t.id === 'doImport') return document.getElementById('importFile').click();
-  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? כל הסטטוסים וההערות יאופסו. רשימת הרכיבים ומספרים סידוריים יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
+  if (t.id === 'doJoin') {
+    const v = document.getElementById('teamCode').value.trim();
+    if (v.length < 8 || /[\/]/.test(v)) return alert('קוד צוות חייב להכיל לפחות 8 תווים (בלי /).');
+    if (!window.SYNC) return alert('הסנכרון לא נטען – בדוק חיבור לאינטרנט ופתח את האפליקציה מחדש.');
+    if (!confirm(`להתחבר לצוות "${v}"?
+הנתונים בפלאפון יתעדכנו מנתוני הצוות. בדיקות שעשית ושהן חדשות יותר – יישמרו ויישלחו לצוות.`)) return;
+    return window.SYNC.connect(v);
+  }
+  if (t.id === 'doLeave') { if (confirm('להתנתק מהצוות? הנתונים יישארו בפלאפון אבל לא יסתנכרנו.')) window.SYNC && window.SYNC.disconnect(); return; }
+  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? כל הסטטוסים וההערות יאופסו. רשימת הרכיבים ומספרים סידוריים יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
 });
 
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.sn) { find(t.dataset.sn).sn = t.value.trim(); save(); }
-  else if (t.dataset.note) { find(t.dataset.note).note = t.value; save(); }
+  if (t.dataset.sn) { const i = find(t.dataset.sn); i.sn = t.value.trim(); touch(i); save(); }
+  else if (t.dataset.note) { const i = find(t.dataset.note); i.note = t.value; touch(i); save(); }
   else if (t.id === 'mInsp' || t.id === 'cInsp') { S.meta.inspector = t.value.trim(); save(); }
   else if (t.id === 'mDate') { S.meta.date = t.value; save(); }
   else if (t.id === 'mNotes') { S.meta.notes = t.value; save(); }
@@ -531,6 +545,36 @@ function card_stamp(i){
   if (l) l.innerHTML = `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}`;
 }
 function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
+
+/* =================== live sync UI (Firebase) =================== */
+const TEAM_KEY = 'ctr5252_team';
+const SYNC_LBL = { off:'⚪ לא מחובר לצוות', connecting:'⏳ מתחבר…', online:'🟢 מסונכרן', offline:'🟡 אין חיבור – יישלח כשיחזור', error:'🔴 שגיאת סנכרון' };
+function syncHTML(){
+  const code = localStorage.getItem(TEAM_KEY), st = window.syncState || (code ? 'connecting' : 'off');
+  if (code) return `<h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">סנכרון חי עם הצוות</h3>
+      <div class="row"><span style="flex:1">${SYNC_LBL[st] || ''}<br><span class="sub">קוד צוות: <b>${esc(code)}</b> · כל שינוי מופיע אצל כולם תוך שניות</span></span>
+      <button class="btn sm" id="doLeave">התנתק</button></div>`;
+  return `<h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">סנכרון חי עם הצוות</h3>
+      <p class="sub" style="margin:0 0 8px">הזן את קוד הצוות (אותו קוד לכל החיילים) כדי שכל הבדיקות יתעדכנו אצל כולם אוטומטית.</p>
+      <div class="row"><input id="teamCode" placeholder="קוד צוות – לפחות 8 תווים" autocomplete="off" style="flex:1">
+      <button class="btn pri" id="doJoin">התחבר</button></div>`;
+}
+let pendingRender = false;
+const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
+function rerender(){
+  if (typing()) { pendingRender = true; return; }
+  const v = ['home','detail','report'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : renderReport());
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
+document.getElementById('addDlg').addEventListener('close', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
+function syncStatus(st){
+  window.syncState = st;
+  document.getElementById('syncSt').textContent = SYNC_LBL[st] || '';
+  const box = document.getElementById('syncBox');
+  if (box && !(document.activeElement && document.activeElement.id === 'teamCode')) box.innerHTML = syncHTML();
+}
+window.APP = { get S(){ return S; }, saveLocal, rerender, syncStatus, TEAM_KEY };
 function refreshSummary(){
   const c = S.containers[cur], s = stats(c);
   document.querySelector('#detail .prog i').style.width = (s.t ? s.done / s.t * 100 : 0) + '%';
@@ -553,8 +597,8 @@ dlg.addEventListener('close', () => {
   if (dlg.returnValue !== 'save') return;
   const name = form.name.value.trim(), group = form.group.value.trim() || 'כללי';
   if (!name) return;
-  if (editing) Object.assign(editing, { name, group, hasSN: form.hasSN.checked });
-  else S.containers[cur].items.push(it(group, name, form.hasSN.checked));
+  if (editing) { Object.assign(editing, { name, group, hasSN: form.hasSN.checked }); touch(editing); }
+  else { const n = it(group, name, form.hasSN.checked); touch(n); S.containers[cur].items.push(n); }
   save(); keepScroll(renderDetail);
 });
 
@@ -625,9 +669,9 @@ function mergeReport(d){
     if (!c) { S.containers.push(rc); add += rc.items.length; return; }
     rc.items.forEach(ri => {
       const li = c.items.find(x => key(x) === key(ri));
-      if (!li) { c.items.push({ ...ri, id: id() }); add++; return; }
+      if (!li) { const n = { ...ri, id: id() }; touch(n); c.items.push(n); add++; return; }
       const newer = ri.at && (!li.at || ri.at > li.at);
-      if (newer) { Object.assign(li, { status: ri.status, note: ri.note, by: ri.by, at: ri.at }); upd++; }
+      if (newer) { Object.assign(li, { status: ri.status, note: ri.note, by: ri.by, at: ri.at }); touch(li); upd++; }
       if (ri.sn && (newer || !li.sn)) li.sn = ri.sn;
     });
     if (rc.lastAt && (!c.lastAt || rc.lastAt > c.lastAt)) { c.lastBy = rc.lastBy; c.lastAt = rc.lastAt; }
@@ -684,7 +728,159 @@ document.addEventListener('click', async e => {
 });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+syncStatus(localStorage.getItem(TEAM_KEY) ? 'connecting' : 'off');
 show('home');
+</script>
+<script type="module">
+/* =================== Firebase live sync ===================
+   Data: teams/{code}/items/{itemId}, teams/{code}/containers/{key}, teams/{code}/meta/main
+   Each item is its own document, so two people checking different items never overwrite each other. */
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc,
+  getDocs, getDoc, onSnapshot, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC1LKXGdzbxAiSUhWY3BVkv2i3SVZ-Chbw",
+  authDomain: "palga-kala-5252.firebaseapp.com",
+  projectId: "palga-kala-5252",
+  storageBucket: "palga-kala-5252.firebasestorage.app",
+  messagingSenderId: "811907362113",
+  appId: "1:811907362113:web:96fdbb732be13950aa85c0"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb);
+let db;
+try { db = initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch { db = initializeFirestore(fb, {}); }
+
+const A = window.APP;
+let team = null, unsubs = [], synced = {}, syncedC = {}, syncedM = '', timer = null;
+const J = o => JSON.stringify(o);
+/* same key order everywhere so JSON comparison works */
+const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
+  status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, ord });
+const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '' });
+const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
+function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
+const col = n => collection(db, 'teams', team, n);
+const ref = (n, id) => doc(db, 'teams', team, n, id);
+
+function push(){
+  clearTimeout(timer); timer = null;
+  if (!team) return;
+  const b = writeBatch(db); let n = 0;
+  const m = localMap();
+  for (const [id, d] of Object.entries(m)) { const j = J(d); if (synced[id] !== j) { b.set(ref('items', id), d); synced[id] = j; n++; } }
+  for (const id of Object.keys(synced)) if (!m[id]) { b.delete(ref('items', id)); delete synced[id]; n++; }
+  A.S.containers.forEach(c => { const j = J(contDoc(c)); if (syncedC[c.key] !== j) { b.set(ref('containers', c.key), contDoc(c)); syncedC[c.key] = j; n++; } });
+  const mj = J(metaDoc()); if (mj !== syncedM) { b.set(ref('meta', 'main'), metaDoc()); syncedM = mj; n++; }
+  if (n) b.commit().catch(e => { console.warn('sync', e); A.syncStatus('error'); });
+}
+window.syncPush = () => { if (!team) return; clearTimeout(timer); timer = setTimeout(push, 500); };
+
+function applyItems(snap){
+  if (timer) push();                          // send my pending edits first
+  const local = {}; A.S.containers.forEach(c => c.items.forEach(i => { local[i.id] = i; }));
+  const lm = localMap(), ids = new Set(), by = {};
+  snap.docs.forEach(d => {
+    const x = d.data(), id = d.id; ids.add(id);
+    const dirty = local[id] && synced[id] !== undefined && J(lm[id]) !== synced[id];
+    const item = dirty ? local[id] : { id, group: x.group, name: x.name, hasSN: !!x.hasSN, sn: x.sn || '', status: x.status || null,
+      note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0 };
+    if (!dirty) synced[id] = J(norm(x, x.ckey, x.ord));
+    (by[x.ckey] ||= []).push([dirty ? lm[id].ord : (x.ord ?? 0), item]);
+  });
+  for (const id of Object.keys(synced)) if (!ids.has(id)) delete synced[id];   // deleted by someone else
+  A.S.containers.forEach(c => { if (by[c.key]) c.items = by[c.key].sort((a, b) => a[0] - b[0]).map(x => x[1]); });
+  A.saveLocal(); A.rerender();
+}
+/* "last inspector" fields: the newer date wins; if mine is newer, send it back up */
+function mergeContainers(docs){
+  let mine = false;
+  docs.forEach(d => { const x = d.data(), c = A.S.containers.find(c => c.key === d.id); if (!c) return;
+    const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '' };
+    if (cloud.lastAt && (!c.lastAt || cloud.lastAt >= c.lastAt)) { c.lastBy = cloud.lastBy; c.lastAt = cloud.lastAt; }
+    syncedC[d.id] = J(cloud);
+    if (J(contDoc(c)) !== syncedC[d.id]) mine = true; });
+  return mine;
+}
+function mergeMeta(x){
+  const m = A.S.meta, dirty = syncedM && J(metaDoc()) !== syncedM;
+  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '' };
+  if (cloud.lastAt && (!m.lastAt || cloud.lastAt >= m.lastAt)) { m.lastBy = cloud.lastBy; m.lastAt = cloud.lastAt; }
+  if (!dirty && (cloud.notes || syncedM)) m.notes = cloud.notes;
+  syncedM = J(cloud);
+  return J(metaDoc()) !== syncedM;
+}
+function applyContainers(snap){
+  if (mergeContainers(snap.docs)) window.syncPush();
+  A.saveLocal(); A.rerender();
+}
+function applyMeta(snap){
+  if (!snap.exists()) return;
+  if (mergeMeta(snap.data())) window.syncPush();
+  A.saveLocal(); A.rerender();
+}
+
+async function connect(code){
+  disconnect(true);
+  A.syncStatus('connecting');
+  try {
+    if (!auth.currentUser) await signInAnonymously(auth);
+    team = code; synced = {}; syncedC = {}; syncedM = '';
+    const snap = await getDocs(col('items'));
+    if (!snap.empty) {
+      /* join an existing team: take the team's list, keep my newer checks */
+      const key = (ck, g, n) => ck + '|' + g + '|' + n;
+      const cloud = {};
+      snap.docs.forEach(d => { const x = d.data(); cloud[key(x.ckey, x.group, x.name)] = { id: d.id, x }; });
+      const by = {};
+      snap.docs.forEach(d => { const x = d.data();
+        (by[x.ckey] ||= []).push([x.ord ?? 0, { id: d.id, group: x.group, name: x.name, hasSN: !!x.hasSN, sn: x.sn || '',
+          status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0 }]);
+        synced[d.id] = J(norm(x, x.ckey, x.ord)); });
+      A.S.containers.forEach(c => {
+        const list = (by[c.key] || []).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+        c.items.forEach(li => {
+          const m = cloud[key(c.key, li.group, li.name)];
+          if (m) { const ci = list.find(i => i.id === m.id);
+            if (ci && (li.mt || 0) > (ci.mt || 0)) Object.assign(ci, { sn: li.sn, status: li.status, note: li.note, by: li.by, at: li.at, mt: li.mt }); }
+          else if (li.mt) list.push(li);           // item I added myself
+        });
+        if (list.length) c.items = list;
+      });
+    }
+    /* read the team's "last inspector" values before sending mine, so an empty phone can't erase them */
+    mergeContainers((await getDocs(col('containers'))).docs);
+    const md = await getDoc(ref('meta', 'main'));
+    if (md.exists()) mergeMeta(md.data());
+    localStorage.setItem(A.TEAM_KEY, code);
+    A.saveLocal(); push();
+    unsubs.push(onSnapshot(col('items'), { includeMetadataChanges: true }, s => {
+      A.syncStatus(s.metadata.fromCache ? 'offline' : 'online');
+      if (s.docChanges().length) applyItems(s);
+    }, e => { console.warn(e); A.syncStatus('error'); }));
+    unsubs.push(onSnapshot(col('containers'), applyContainers));
+    unsubs.push(onSnapshot(ref('meta', 'main'), applyMeta));
+    A.rerender();
+  } catch (e) {
+    console.warn('connect', e); team = null; A.syncStatus('error');
+    const why = {
+      'auth/admin-restricted-operation': 'בפרויקט Firebase לא הופעלה כניסה אנונימית:\nAuthentication ← Sign-in method ← Anonymous ← Enable',
+      'auth/operation-not-allowed': 'בפרויקט Firebase לא הופעלה כניסה אנונימית:\nAuthentication ← Sign-in method ← Anonymous ← Enable',
+      'permission-denied': 'Firebase חסם את הגישה – בדוק את הכללים (Firestore ← Rules) ושקוד הצוות באורך 8 תווים לפחות.',
+    }[e.code] || 'בדוק חיבור לאינטרנט ונסה שוב.';
+    alert('החיבור לצוות נכשל.\n' + why + '\n(' + (e.code || e.message) + ')');
+  }
+}
+function disconnect(quiet){
+  unsubs.forEach(u => u()); unsubs = []; clearTimeout(timer); timer = null; team = null;
+  if (!quiet) { localStorage.removeItem(A.TEAM_KEY); A.syncStatus('off'); }
+}
+window.SYNC = { connect, disconnect };
+const saved = localStorage.getItem(A.TEAM_KEY);
+if (saved) connect(saved); else A.syncStatus('off');
 </script>
 </body>
 </html>
