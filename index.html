@@ -26,7 +26,7 @@
   header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
   header.top h1{font-size:16px;margin:0;font-weight:600;color:var(--acc);letter-spacing:.3px}
   header.top{perspective:600px}
-  html,body{overflow-x:hidden} .app{overflow-x:clip}
+  html,body{overflow-x:hidden} .app{overflow:clip}
   .sync-st{background:none;border:0;font-size:11px;color:var(--mut);padding:0}
   .hmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
   /* side emblems: spin in from the screen edges, then turn slowly like a coin */
@@ -57,9 +57,48 @@
     background:radial-gradient(circle at 50% 40%,rgba(20,60,95,.95),rgba(6,18,31,.95));border:2px solid var(--acc);
     box-shadow:0 0 24px rgba(53,182,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6%}
   .center .emb{width:40%;aspect-ratio:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  /* opening animation: the unit emblem flies up from the bottom of the screen into the circle, then stays */
+  .center .emb.fly{animation:owlFly 2s cubic-bezier(.2,.85,.25,1) both;will-change:transform}
+  @keyframes owlFly{
+    0%  {transform:translateY(120vh) scale(.35) rotate(-30deg);opacity:0;filter:drop-shadow(0 0 0 rgba(255,60,40,0))}
+    12% {opacity:1}
+    55% {transform:translateY(-14%) scale(1.25) rotate(8deg);filter:drop-shadow(0 0 18px rgba(255,60,40,.9))}
+    72% {transform:translateY(4%) scale(.94) rotate(-3deg)}
+    86% {transform:translateY(-2%) scale(1.03) rotate(1deg)}
+    100%{transform:none;opacity:1;filter:drop-shadow(0 0 6px rgba(255,60,40,.5))}}
+  .center.fly{animation:ringLand 1.2s ease-out both}
+  @keyframes ringLand{
+    0%,50%{box-shadow:0 0 24px rgba(53,182,255,.35);border-color:var(--acc)}
+    65%{box-shadow:0 0 60px 14px rgba(255,60,40,.65);border-color:#ff4d3a}
+    100%{box-shadow:0 0 24px rgba(53,182,255,.35);border-color:var(--acc)}}
+  @media (prefers-reduced-motion:reduce){.center .emb.fly,.center.fly{animation:none}}
   .center .emb img,.center .emb svg{width:100%;height:100%;object-fit:contain}
   .center .t1{font-size:clamp(11px,3.2vw,15px);font-weight:700;line-height:1.25;margin-top:4px}
   .center .t2{font-size:clamp(9px,2.5vw,12px);color:var(--mut);margin-top:2px}
+  /* home: ring square on top, extra strip below for the two corner containers + fibers */
+  .field{position:relative;width:min(94vw,480px);aspect-ratio:100/142;margin:8px auto 0}
+  .field .stage{position:absolute;top:0;left:0;width:100%;margin:0}
+  svg.cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  svg.cables .flow{stroke-dasharray:5 7;animation:fiberFlow 1s linear infinite}
+  @keyframes fiberFlow{to{stroke-dashoffset:-24}}
+  .ctr.corner{transform:none;top:auto;bottom:0}
+  .ctr.corner.left{left:0} .ctr.corner.right{right:0}
+  .ctr.corner:active{transform:scale(.95)}
+  /* telescopic mast: RF = raised 2 sections with IP-20 dish, ניוח = lowered, no dish */
+  .m2,.m3,.dish{transition:transform 1.3s cubic-bezier(.3,.8,.3,1),opacity .5s}
+  .mast-down .m2{transform:translateY(40px);transition-delay:.55s}
+  .mast-down .m3{transform:translateY(80px);transition-delay:.3s}
+  .mast-down .dish{transform:translateY(80px);opacity:0;transition:opacity .35s,transform 1.3s .3s}
+  .mast-up .m3{transition-delay:.45s}
+  .mast-up .dish{transition:transform 1.3s .45s,opacity .6s 1.5s}
+  .ip{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(53,182,255,.06)}
+  .ip h3{margin:0 0 6px;font-size:15px;color:var(--acc)}
+  .seg{display:flex;gap:6px;margin-top:6px}
+  .seg button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#0a1c2e;font-size:14px;font-weight:600}
+  .seg button.on{background:var(--acc);border-color:var(--acc);color:#04121f}
+  .front.tall{max-width:220px}
+  .link-row .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 6px currentColor;flex:0 0 12px}
+  .link-row .seg button{padding:7px 0;font-size:13px}
   .ctr{position:absolute;width:27%;transform:translate(-50%,-50%);background:none;border:0;padding:0;text-align:center}
   .ctr svg{width:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
   .ctr .nm{display:block;font-size:clamp(11px,3.1vw,14px);font-weight:600;margin-top:2px;text-shadow:0 1px 3px #000}
@@ -282,6 +321,26 @@ function addToGroup(c, item){
   let k = -1; c.items.forEach((i, n) => { if (i.group === item.group) k = n; });
   if (k < 0) c.items.push(item); else c.items.splice(k + 1, 0, item);
 }
+/* two corner containers with a Ceragon IP-20 mast.
+   266 feeds fibers to מפקד, פיקוד, רצ"ת; 275 feeds the other four ring containers. */
+const FIBERS_275 = ['תחקור 1', 'מבצעים', 'תחקור 2', 'תכנון'];
+const HUB_TARGETS = { c266: ['pikud', 'mefaked', 'ratz'], cleft: ['tahkur2', 'tichnun', 'tahkur1', 'mivtzaim'] };
+const FIBER_COLORS = { pikud: '#ffd400', mefaked: '#3ee6ff', ratz: '#ff6fd8', tahkur2: '#7dff6a', tichnun: '#ff9f1a', tahkur1: '#b388ff', mivtzaim: '#ff5c5c' };
+/* per-container link state of a hub, always in the same key order (used for sync too) */
+function linksDoc(c){ const L = (c && c.links) || {}; const o = {}; (HUB_TARGETS[c && c.key] || []).forEach(k => { o[k] = !!L[k]; }); return o; }
+window.linksDoc = linksDoc;
+const linkedNames = c => (HUB_TARGETS[c.key] || []).filter(k => (c.links || {})[k]).map(k => (S.containers.find(x => x.key === k) || {}).name || k);
+const ipParts = () => [it('סרגון IP-20','יחידת רדיו IP-20 (ODU)',true), it('סרגון IP-20','צלחת אנטנה IP-20'),
+  it('סרגון IP-20','תורן – הרמה והורדה'), it('סרגון IP-20','כבל מהיחידה למכולה')];
+if (!S.containers.some(c => c.key === 'cleft')) {
+  const c = { key:'cleft', name:'275', doors:['L'], corner:'left', mast:'rf', link:false, items:[...general(['דלת']), ...ipParts()] };
+  c.items.forEach(i => { i.mt = 1; }); S.containers.push(c);
+}
+if (!S.containers.some(c => c.key === 'c266')) {
+  const c = { key:'c266', name:'266', doors:['L'], corner:'right', mast:'rf', link:false, items:[...general(['דלת']), ...ipParts(),
+    it('סיבים','נקודת חיבור סיבים (ODF)'), it('סיבים','סיב למכולת מפקד'), it('סיבים','סיב למכולת פיקוד'), it('סיבים','סיב למכולת רצ"ת')] };
+  c.items.forEach(i => { i.mt = 1; }); S.containers.push(c);
+}
 S.containers.forEach(c => {
   const has = n => c.items.some(i => i.name.startsWith(n));
   if (c.key === 'mivtzaim') {
@@ -304,6 +363,13 @@ S.containers.forEach(c => {
           it('ארון תקשורת','מתג גלקסיה Cisco 9200',true),
           it('ארון תקשורת','מצב ארון תקשורת'));
     }
+  }
+  if (c.corner && !c.links) { c.links = {}; (HUB_TARGETS[c.key] || []).forEach(k => { c.links[k] = !!c.link; }); }
+  if (c.key === 'cleft') {
+    if (c.name === 'מכולה שמאלית') c.name = '275';
+    if (c.link === undefined) c.link = false;
+    if (!has('נקודת חיבור סיבים')) addToGroup(c, it('סיבים','נקודת חיבור סיבים (ODF)'));
+    [...FIBERS_275].forEach(n => { if (!has('סיב למכולת ' + n)) addToGroup(c, it('סיבים','סיב למכולת ' + n)); });
   }
   /* grounding, ladders (2 for two-door containers), AVENA8 wheel */
   if (!has('הארקה')) addToGroup(c, it('חשמל','הארקה קיימת ותקינה'));
@@ -414,7 +480,7 @@ const stats = c => {
 };
 
 /* =================== SVG: shipping container (front) =================== */
-function containerSVG(features){
+function containerSVG(features, opt){
   let rib = '';
   for (let x = 12; x < 192; x += 8) rib += `<rect x="${x}" y="14" width="3" height="72" fill="#6b4320" opacity=".55"/>`;
   const door = x => `<g><rect x="${x}" y="26" width="32" height="58" rx="1.5" fill="#f6f6f2" stroke="#b9b9b0" stroke-width="1"/>
@@ -423,7 +489,26 @@ function containerSVG(features){
   const win = x => `<g><rect x="${x}" y="30" width="38" height="26" fill="#f6f6f2"/>
       <rect x="${x+3}" y="33" width="32" height="20" fill="#9fd3f0"/><line x1="${x+19}" y1="33" x2="${x+19}" y2="53" stroke="#f6f6f2" stroke-width="2"/></g>`;
   const pos = { L: () => door(18), C: () => door(60), R: () => door(150), W: () => win(144) };
-  return `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+  let mast = '', label = '';
+  if (opt && opt.side) {
+    const d = opt.side === 'left' ? -1 : 1, mx = d < 0 ? 30 : 170;
+    const ux = d > 0 ? mx + 4 : mx - 18;
+    mast = `<g class="m3"><rect x="${mx-3.5}" y="-112" width="7" height="44" fill="#c3ccd5" stroke="#6f7b87" stroke-width=".8"/></g>
+      <g class="m2"><rect x="${mx-5}" y="-72" width="10" height="44" fill="#a3aeb9" stroke="#5d6873" stroke-width=".8"/><rect x="${mx-5.5}" y="-72" width="11" height="3.5" fill="#5d6873"/></g>
+      <rect x="${mx-7}" y="-32" width="14" height="42" fill="#7d8996" stroke="#4a545e" stroke-width=".8"/><rect x="${mx-7.5}" y="-32" width="15" height="4" fill="#4a545e"/>
+      <g class="dish">
+        <rect x="${ux}" y="-124" width="14" height="19" rx="2" fill="#e9edf1" stroke="#6f7b87" stroke-width="1.2"/>
+        <ellipse cx="${mx + d*25}" cy="-114" rx="7" ry="21" fill="#f4f6f8" stroke="#6f7b87" stroke-width="1.4"/>
+        <ellipse cx="${mx + d*25}" cy="-114" rx="3" ry="13" fill="#d7dde3"/>
+        <line x1="${mx + d*18}" y1="-114" x2="${mx + d*19}" y2="-114" stroke="#6f7b87" stroke-width="3"/>
+        <text x="${mx - d*16}" y="-84" text-anchor="middle" font-family="Arial" font-size="13" font-weight="700" fill="#9fe3ff">IP-20</text>
+      </g>`;
+    if (opt.label) label = `<text x="118" y="64" text-anchor="middle" font-family="Arial" font-size="34" font-weight="700" fill="#fff" opacity=".93">${opt.label}</text>`;
+  }
+  const vb = opt && opt.side ? '0 -125 200 225' : '0 0 200 100';
+  const cls = opt && opt.side ? `class="mast ${opt.mast === 'rf' ? 'mast-up' : 'mast-down'}"` : '';
+  return `<svg ${cls} viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+    ${mast}
     <rect x="3" y="8" width="194" height="84" rx="3" fill="#5a381a"/>
     <rect x="7" y="12" width="186" height="76" fill="#8a5a2b"/>
     ${rib}
@@ -431,8 +516,10 @@ function containerSVG(features){
     <rect x="3" y="8" width="10" height="10" fill="#3e2610"/><rect x="187" y="8" width="10" height="10" fill="#3e2610"/>
     <rect x="3" y="82" width="10" height="10" fill="#3e2610"/><rect x="187" y="82" width="10" height="10" fill="#3e2610"/>
     ${features.map(f => pos[f] ? pos[f]() : '').join('')}
+    ${label}
   </svg>`;
 }
+const cornerOpt = c => c.corner ? { side: c.corner, mast: c.mast, label: c.name.length <= 4 ? esc(c.name) : '' } : undefined;
 
 /* default emblem placeholder (tap to replace with real unit emblem image) */
 const defaultEmblem = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
@@ -443,30 +530,104 @@ const defaultEmblem = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/
 </svg>`;
 
 /* =================== HOME =================== */
+const FLY_START = Date.now(), FLY_MS = 2000;
+function flyState(){
+  const t = Date.now() - FLY_START;
+  if (t > FLY_MS + 200) return { cls: '', emb: '', ring: '' };
+  return { cls: 'fly', emb: `animation-delay:${-t}ms`, ring: `animation-delay:${1100 - t}ms` };
+}
 function renderHome(){
+  const fly = flyState();
   const el = document.getElementById('home');
-  const n = S.containers.length;
-  const ring = S.containers.map((c, i) => {
-    const a = (i / n) * Math.PI * 2 - Math.PI / 2, r = 38;
-    const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
-    const s = stats(c);
-    const cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
+  const tag = c => {
+    const s = stats(c), cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
     const rc = c.items.filter(isRecurring).length;
     const lbl = (rc ? '🔁 ' : '') + (s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`);
-    return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">
-      ${containerSVG(c.doors)}<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}</button>`;
+    return `<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
+  };
+  const ringList = S.containers.map((c, i) => ({ c, i })).filter(x => !x.c.corner), n = ringList.length;
+  const ring = ringList.map(({ c, i }, k) => {
+    const a = (k / n) * Math.PI * 2 - Math.PI / 2, r = 36;
+    const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
+    return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
   }).join('');
-  el.innerHTML = `<div class="stage">${ring}
-      <div class="center">
-        <div class="emb" id="emb" title="הקש להחלפת סמל"><img src="${S.meta.emblem || EMB_UNIT}" alt="סמל יחידה"></div>
+  const corners = S.containers.map((c, i) => c.corner ?
+    `<button class="ctr corner ${c.corner}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
+  el.innerHTML = `<div class="field"><svg class="cables"></svg><div class="stage">${ring}
+      <div class="center ${fly.cls}" style="${fly.ring}">
+        <div class="emb ${fly.cls}" id="emb" title="הקש להחלפת סמל" style="${fly.emb}"><img src="${S.meta.emblem || EMB_UNIT}" alt="סמל יחידה"></div>
         <div class="t1">דוח בדיקות<br>פלגה קלה 5252</div>
         <div class="t2">יחידה 52</div>${S.meta.lastBy ? `<div class="t2" style="color:var(--acc)">בודק אחרון: ${esc(S.meta.lastBy)}<br>${fmtD(S.meta.lastAt)}</div>` : ''}
       </div>
-    </div>
+    </div>${corners}</div>
     <p class="sub" style="text-align:center">בחר מכולה לבדיקה · הקש על הסמל כדי להעלות את סמל היחידה</p>
     ${recurBannerHTML()}
     ${installHTML()}`;
+  requestAnimationFrame(drawCables);
 }
+
+/* ---- fibers: 3 cables from one point on 266 to the left side of מפקד, פיקוד, רצ"ת (only when "יש קישור") ---- */
+function roundPath(pts, r){
+  let d = `M${pts[0].x},${pts[0].y}`;
+  for (let k = 1; k < pts.length - 1; k++) {
+    const a = pts[k-1], b = pts[k], c = pts[k+1];
+    const l1 = Math.hypot(b.x - a.x, b.y - a.y) || 1, l2 = Math.hypot(c.x - b.x, c.y - b.y) || 1, rr = Math.min(r, l1 / 2, l2 / 2);
+    d += ` L${b.x + (a.x - b.x) / l1 * rr},${b.y + (a.y - b.y) / l1 * rr} Q${b.x},${b.y} ${b.x + (c.x - b.x) / l2 * rr},${b.y + (c.y - b.y) / l2 * rr}`;
+  }
+  const z = pts[pts.length - 1]; return d + ` L${z.x},${z.y}`;
+}
+function drawCables(){
+  const field = document.querySelector('#home .field'); if (!field) return;
+  const svg = field.querySelector('svg.cables');
+  const c266 = S.containers.find(c => c.key === 'c266'), c275 = S.containers.find(c => c.key === 'cleft');
+  const lk = c => (c && c.links) || {};
+  const on266 = Object.values(lk(c266)).some(Boolean), on275 = Object.values(lk(c275)).some(Boolean);
+  if (!on266 && !on275) { svg.innerHTML = ''; return; }
+  const F = field.getBoundingClientRect();
+  if (!F.width) return;
+  svg.setAttribute('viewBox', `0 0 ${F.width} ${F.height}`);
+  const rel = r => ({ l: r.left - F.left, t: r.top - F.top, r: r.right - F.left, b: r.bottom - F.top, w: r.width, h: r.height });
+  const btn = key => field.querySelector(`[data-open="${S.containers.findIndex(c => c.key === key)}"]`);
+  const part = key => { const b = btn(key); if (!b) return null;
+    const br = rel(b.getBoundingClientRect()), sr = rel(b.querySelector('svg').getBoundingClientRect());
+    return { br, sr, T: { x: sr.l + sr.w * 0.03, y: sr.t + sr.h * 0.5 } }; };
+  const draw = (all, P, side, hub) => all.map((r, k) => ({ ...r, k, n: all.length })).filter(r => lk(hub)[r.key]).map(r => { const d = roundPath(r.pts((r.k - (r.n - 1) / 2) * 3), 7);
+      return `<path d="${d}" fill="none" stroke="${r.c}" stroke-opacity=".35" stroke-width="3.2" stroke-linejoin="round"/>
+        <path class="flow" d="${d}" fill="none" stroke="${r.c}" stroke-width="2" stroke-linecap="round" style="filter:drop-shadow(0 0 2px ${r.c})"/>`; }).join('')
+    + `<rect x="${side < 0 ? P.x - 9 : P.x}" y="${P.y - 7}" width="9" height="14" rx="2" fill="#0b1f31" stroke="#9fe3ff" stroke-width="1.2"/>`;
+  let out = '';
+  const mef = part('mefaked'), pik = part('pikud'), rat = part('ratz');
+
+  /* ---- 275 (bottom-left): one point on its right side -> left side of תחקור 1, מבצעים, תחקור 2, תכנון */
+  const g = part('cleft'), t1 = part('tahkur1'), mv = part('mivtzaim'), t2 = part('tahkur2'), tn = part('tichnun');
+  if (on275 && g && t1 && mv && t2 && tn && pik) {
+    const P = { x: g.sr.r - g.sr.w * 0.03, y: g.sr.t + g.sr.h * 0.68 };
+    const yb = (pik.br.b + g.sr.t + g.sr.h * 0.59) / 2 + 8;              // own bus, just below 266's
+    const xs = P.x + 10, lane = Math.min(t2.br.l, tn.br.l) - 3;          // lanes along the left edge
+    const yTT = (tn.br.b + t2.br.t) / 2, yTop = t1.br.t - 6, gapT1M = (t1.br.r + mv.br.l) / 2;
+    const up = o => [P, {x: xs + o, y: P.y}, {x: xs + o, y: yb + o}];
+    out += draw([
+      { key: 'tahkur2', c: FIBER_COLORS.tahkur2, pts: o => [...up(o), {x: lane + o, y: yb + o}, {x: lane + o, y: t2.T.y}, t2.T] },
+      { key: 'tichnun', c: FIBER_COLORS.tichnun, pts: o => [...up(o), {x: lane + o, y: yb + o}, {x: lane + o, y: yTT}, {x: tn.br.l - 4, y: yTT}, {x: tn.br.l - 4, y: tn.T.y}, tn.T] },
+      { key: 'tahkur1', c: FIBER_COLORS.tahkur1, pts: o => [...up(o), {x: lane + o, y: yb + o}, {x: lane + o, y: t1.T.y}, t1.T] },
+      { key: 'mivtzaim', c: FIBER_COLORS.mivtzaim, pts: o => [...up(o), {x: lane + o, y: yb + o}, {x: lane + o, y: yTop}, {x: gapT1M, y: yTop}, {x: gapT1M, y: mv.T.y}, mv.T] },
+    ], P, 1, c275);
+  }
+
+  const h = part('c266');
+  if (!on266 || !h || !mef || !pik || !rat) { svg.innerHTML = out; return; }
+  const P = { x: h.sr.l + h.sr.w * 0.03, y: h.sr.t + h.sr.h * 0.68 };     // single fiber point on 266 (left side)
+  const yb = (Math.max(mef.br.b, pik.br.b) + h.sr.t + h.sr.h * 0.59) / 2;  // bus line under the ring
+  const xs = P.x - 10, gapPM = (pik.br.r + mef.br.l) / 2, yRM = (rat.br.b + mef.br.t) / 2;
+  const routes = [
+    { key: 'pikud', c: FIBER_COLORS.pikud, to: pik, pts: o => [P, {x: xs + o, y: P.y}, {x: xs + o, y: yb + o}, {x: pik.br.l - 6, y: yb + o}, {x: pik.br.l - 6, y: pik.T.y}, pik.T] },
+    { key: 'mefaked', c: FIBER_COLORS.mefaked, to: mef, pts: o => [P, {x: xs + o, y: P.y}, {x: xs + o, y: yb + o}, {x: gapPM, y: yb + o}, {x: gapPM, y: mef.T.y}, mef.T] },
+    { key: 'ratz', c: FIBER_COLORS.ratz, to: rat, pts: o => [P, {x: xs + o, y: P.y}, {x: xs + o, y: yb + o}, {x: mef.br.r + 6, y: yb + o}, {x: mef.br.r + 6, y: yRM},
+        {x: rat.br.l - 2, y: yRM}, {x: rat.br.l - 2, y: rat.T.y}, rat.T] },
+  ];
+  svg.innerHTML = out + draw(routes, P, -1, c266);
+}
+addEventListener('resize', () => requestAnimationFrame(drawCables));
 
 function recurBannerHTML(){
   const list = allRecurring(); if (!list.length) return '';
@@ -555,16 +716,40 @@ function itemHTML(i){
   </div>`;
 }
 
+/* inside a regular container: its own fiber link to the hub that serves it (266 or 275) */
+function linkPanel(c){
+  const hubKey = Object.keys(HUB_TARGETS).find(h => HUB_TARGETS[h].includes(c.key));
+  const hub = hubKey && S.containers.find(x => x.key === hubKey);
+  if (!hub) return '';
+  const on = !!(hub.links || {})[c.key];
+  return `<div class="ip"><h3>🔗 קישור סיבים למכולה ${esc(hub.name)}</h3>
+    <div class="row link-row"><span class="dot" style="background:${FIBER_COLORS[c.key]}"></span><span style="flex:1">${esc(c.name)} ↔ ${esc(hub.name)}</span>
+      <div class="seg" style="margin:0;flex:0 0 58%"><button data-hub="${hubKey}" data-linkto="${c.key}" data-v="1" class="${on ? 'on' : ''}">🔗 יש קישור</button><button data-hub="${hubKey}" data-linkto="${c.key}" data-v="0" class="${!on ? 'on' : ''}">אין</button></div></div>
+    <div class="sub" style="margin-top:6px">כשיש קישור, במסך הבית מוצג סיב מ-${esc(hub.name)} לצד השמאלי של המכולה הזו.</div></div>`;
+}
+function ipPanel(c){
+  if (!c.corner) return '';
+  return `<div class="ip"><h3>📡 סרגון IP-20</h3>
+    <div class="sub">סוג חיבור – RF: התורן מורם 2 חוליות עם צלחת IP-20 · ניוח: התורן למטה, בלי צלחת</div>
+    <div class="seg"><button data-mast="rf" class="${c.mast === 'rf' ? 'on' : ''}">RF</button><button data-mast="niuach" class="${c.mast !== 'rf' ? 'on' : ''}">ניוח</button></div>
+    <div class="sub" style="margin-top:10px">קישור סיבים – בחר לאילו מכולות יש קישור מ-${esc(c.name)}. רק להן תוצג כבילה.</div>
+    ${(HUB_TARGETS[c.key] || []).map(k => { const t = S.containers.find(x => x.key === k); const on = !!(c.links || {})[k];
+      return `<div class="row link-row" style="margin-top:6px"><span class="dot" style="background:${FIBER_COLORS[k]}"></span><span style="flex:1">${esc(t ? t.name : k)}</span>
+        <div class="seg" style="margin:0;flex:0 0 58%"><button data-linkto="${k}" data-v="1" class="${on ? 'on' : ''}">🔗 יש קישור</button><button data-linkto="${k}" data-v="0" class="${!on ? 'on' : ''}">אין</button></div></div>`; }).join('')}
+    <div class="acts" style="margin-top:8px"><button class="btn sm" data-linkall="1">חבר הכל</button><button class="btn sm" data-linkall="0">נתק הכל</button></div>
+  </div>`;
+}
 function renderDetail(){
   const c = S.containers[cur], s = stats(c);
   const groups = [...new Set(c.items.map(i => i.group))];
   document.getElementById('grpList').innerHTML = groups.map(g => `<option value="${esc(g)}">`).join('');
   document.getElementById('detail').innerHTML = `
     <div class="panel">
-      <div class="row"><h2 style="flex:1">מכולת ${esc(c.name)}</h2><button class="btn sm" id="addItem">＋ רכיב</button></div>
+      <div class="row"><h2 style="flex:1">מכולת ${esc(c.name)}</h2>${c.corner ? `<button class="ico" data-rename="1" title="שינוי שם">✏️</button>` : ''}<button class="btn sm" id="addItem">＋ רכיב</button></div>
       <div class="insp"><div class="f"><label>שם הבודק (נוכחי)</label><input id="cInsp" value="${esc(S.meta.inspector)}" placeholder="הקלד שם"></div></div>
       <div class="stamp" id="cLast">${c.lastBy ? `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : 'המכולה טרם נבדקה'}</div>
-      <div class="front">${containerSVG(c.doors)}</div>
+      <div class="front ${c.corner ? 'tall' : ''}">${containerSVG(c.doors, cornerOpt(c))}</div>
+      ${ipPanel(c)}${linkPanel(c)}
       ${planFor(c)}
       <div class="prog"><i style="width:${s.t ? s.done / s.t * 100 : 0}%"></i></div>
       <div class="sum"><span>נבדקו ${s.done}/${s.t}</span><span>תקין: <b class="ok">${s.ok}</b></span><span>לא תקין: <b class="bad">${s.bad}</b></span></div>
@@ -583,6 +768,7 @@ function renderReport(){
     const s = stats(c); tot.t += s.t; tot.ok += s.ok; tot.bad += s.bad;
     return `<h3 style="margin:16px 0 6px">מכולת ${esc(c.name)} <span class="sub">(${s.ok} תקין · ${s.bad} לא תקין · ${s.t - s.done} לא נבדק)</span></h3>
       <div class="stamp" style="margin:0 0 6px">בודק אחרון: ${c.lastBy ? `<b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : '—'}</div>
+      ${c.corner ? `<div class="stamp" style="margin:0 0 6px">📡 סרגון IP-20: <b>${c.mast === 'rf' ? 'RF – תורן מורם' : 'ניוח – תורן למטה'}</b> · קישור ל: <b>${linkedNames(c).join(', ') || 'אין'}</b></div>` : ''}
       <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th></tr></thead><tbody>
       ${c.items.map(i => `<tr><td>${esc(i.group)}</td><td>${esc(i.name)}</td><td class="sn">${i.hasSN ? esc(i.sn) || '—' : ''}</td>
         <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
@@ -641,6 +827,27 @@ document.addEventListener('click', e => {
   if (t.id === 'backBtn') return show('home');
   if (t.dataset.open !== undefined) { cur = +t.dataset.open; return show('detail'); }
   if (t.id === 'emb') return document.getElementById('embFile').click();
+  if (t.dataset.mast) {
+    const c = S.containers[cur]; c.mast = t.dataset.mast; c.cfgAt = Date.now(); save();
+    const sv = document.querySelector('#detail .front svg');
+    if (sv) { sv.classList.toggle('mast-up', c.mast === 'rf'); sv.classList.toggle('mast-down', c.mast !== 'rf'); }
+    document.querySelectorAll('[data-mast]').forEach(b => b.classList.toggle('on', b.dataset.mast === c.mast));
+    return;
+  }
+  if (t.dataset.linkto || t.dataset.linkall) {
+    /* inside 266/275 the hub is the open container; inside a target container the hub is named on the button */
+    const c = t.dataset.hub ? S.containers.find(x => x.key === t.dataset.hub) : S.containers[cur]; c.links = c.links || {};
+    if (t.dataset.linkto) c.links[t.dataset.linkto] = t.dataset.v === '1';
+    else (HUB_TARGETS[c.key] || []).forEach(k => { c.links[k] = t.dataset.linkall === '1'; });
+    c.cfgAt = Date.now(); save();
+    document.querySelectorAll('[data-linkto]').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!c.links[b.dataset.linkto]));
+    return;
+  }
+  if (t.dataset.rename) {
+    const c = S.containers[cur], n = prompt('שם המכולה:', c.name);
+    if (n && n.trim()) { c.name = n.trim(); c.cfgAt = Date.now(); save(); keepScroll(renderDetail); }
+    return;
+  }
   if (t.dataset.recur) { const [ci, iid] = t.dataset.recur.split('|'); return goToItem(+ci, iid); }
   if (t.dataset.item) {
     const card = document.querySelector(`.item[data-id="${t.dataset.item}"]`);
@@ -798,6 +1005,7 @@ function summaryText(){
   S.containers.forEach(c => {
     const s = stats(c);
     L.push(`▪️ ${c.name}: ✅${s.ok} ❌${s.bad} ⏳${s.t - s.done}${c.lastBy ? ` (${c.lastBy}, ${fmtD(c.lastAt)})` : ''}`);
+    if (c.corner) L.push(`   📡 IP-20: ${c.mast === 'rf' ? 'RF' : 'ניוח'} | קישור ל: ${linkedNames(c).join(', ') || 'אין'}`);
     c.items.filter(i => i.status === 'bad').forEach(i => { const r = recurInfo(i);
       L.push(`   ${r ? '🔁' : '❌'} ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}${r ? ` (תקלה חוזרת – ${r.count} בחודשיים, קודמת ${fmtD(r.prev.at)})` : ''}`); });
   });
@@ -923,7 +1131,7 @@ const J = o => JSON.stringify(o);
 /* same key order everywhere so JSON comparison works */
 const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
   status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [], ord });
-const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '' });
+const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '', name: c.name || '', mast: c.mast || '', links: window.linksDoc(c), cfgAt: c.cfgAt || 0 });
 const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
 function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
 const col = n => collection(db, 'teams', team, n);
@@ -967,8 +1175,11 @@ function applyItems(snap){
 function mergeContainers(docs){
   let mine = false;
   docs.forEach(d => { const x = d.data(), c = A.S.containers.find(c => c.key === d.id); if (!c) return;
-    const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '' };
+    const oldAll = {}; Object.keys(window.linksDoc({ key: d.id })).forEach(k => { oldAll[k] = !!x.link; });   // older app: one switch for all
+    const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', name: x.name || '', mast: x.mast || '',
+      links: window.linksDoc({ key: d.id, links: x.links || oldAll }), cfgAt: x.cfgAt || 0 };
     if (cloud.lastAt && (!c.lastAt || cloud.lastAt >= c.lastAt)) { c.lastBy = cloud.lastBy; c.lastAt = cloud.lastAt; }
+    if (cloud.cfgAt && cloud.cfgAt > (c.cfgAt || 0)) { if (cloud.name && cloud.name !== 'מכולה שמאלית') c.name = cloud.name; c.mast = cloud.mast; c.links = { ...cloud.links }; c.cfgAt = cloud.cfgAt; }
     syncedC[d.id] = J(cloud);
     if (J(contDoc(c)) !== syncedC[d.id]) mine = true; });
   return mine;
