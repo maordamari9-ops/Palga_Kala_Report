@@ -273,7 +273,15 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch { S = defaults(); }
 const RENAME = { 'טלוויזיה 2 – מימין לדלת': 'טלוויזיה 2 – מימין ל-TV1', 'טלוויזיה 3 – דופן ימין': 'טלוויזיה 3 – משמאל לארון התקשורת' };
 S.containers.forEach(c => c.items.forEach(i => { if (RENAME[i.name]) i.name = RENAME[i.name]; }));
-/* add new checks to data already saved on the phone */
+/* add new checks to data already saved on the phone.
+   mt = 1 marks them as "added here" so a phone already in a sync team uploads them,
+   while any real check made on another phone (larger mt) still wins. */
+function newParts(list, ...items){ items.forEach(i => { i.mt = 1; }); list.push(...items); }
+function addToGroup(c, item){
+  item.mt = 1;
+  let k = -1; c.items.forEach((i, n) => { if (i.group === item.group) k = n; });
+  if (k < 0) c.items.push(item); else c.items.splice(k + 1, 0, item);
+}
 S.containers.forEach(c => {
   const has = n => c.items.some(i => i.name.startsWith(n));
   if (c.key === 'mivtzaim') {
@@ -288,7 +296,7 @@ S.containers.forEach(c => {
     if (!has('טלוויזיה גדולה')) {
       const old = c.items.find(i => i.group === 'ריהוט' && i.name === 'שולחן' && !i.status && !i.mt);
       if (old) c.items = c.items.filter(i => i !== old);
-      c.items.push(it('מסכי טלוויזיה','טלוויזיה גדולה – דופן ימין',true),
+      newParts(c.items, it('מסכי טלוויזיה','טלוויזיה גדולה – דופן ימין',true),
           it('שולחן ארוך','מצב שולחן ארוך'),
           it('שולחן מפקד','מצב שולחן מפקד'),
           ...pair('עמדת מפקד'),
@@ -297,6 +305,12 @@ S.containers.forEach(c => {
           it('ארון תקשורת','מצב ארון תקשורת'));
     }
   }
+  /* grounding, ladders (2 for two-door containers), AVENA8 wheel */
+  if (!has('הארקה')) addToGroup(c, it('חשמל','הארקה קיימת ותקינה'));
+  const twoDoors = c.doors.filter(d => 'LCR'.includes(d)).length >= 2;
+  if (twoDoors) { if (!has('סולם 1')) addToGroup(c, it('כללי','סולם 1')); if (!has('סולם 2')) addToGroup(c, it('כללי','סולם 2')); }
+  else if (!has('סולם')) addToGroup(c, it('כללי','סולם'));
+  if (!has('גלגל AVENA8')) addToGroup(c, it('ציוד','גלגל AVENA8'));
 });
 const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(S));
 const save = () => { saveLocal(); if (window.syncPush) window.syncPush(); };
