@@ -98,6 +98,18 @@
   .f{margin-top:8px}
   .f label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
   .stamp{font-size:12px;color:var(--mut);margin-top:6px}
+  .recur{margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,140,0,.15);border:1px solid #ff8c00;color:#ffd19a;font-size:13px;line-height:1.45}
+  .recur b{color:#ffb347}
+  .hist{margin-top:6px;font-size:12px;color:var(--mut)} .hist summary{cursor:pointer}
+  .hist li{margin:2px 0}
+  .item.recurring{border-color:#ff8c00;box-shadow:0 0 0 1px #ff8c00 inset}
+  .recur-banner{max-width:480px;margin:12px auto 0;padding:10px 12px;border-radius:12px;background:rgba(255,140,0,.14);border:1px solid #ff8c00}
+  .recur-banner h3{margin:0 0 6px;font-size:15px;color:#ffb347}
+  .recur-banner button{display:block;width:100%;text-align:right;background:rgba(0,0,0,.25);border:1px solid rgba(255,140,0,.4);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:13px}
+  #toast{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translate(-50%,-150%);z-index:20;width:min(92vw,440px);
+    background:#3a2200;border:2px solid #ff8c00;border-radius:12px;padding:10px 12px;font-size:14px;transition:transform .35s;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #toast.show{transform:translate(-50%,0)}
+  td.recurring{color:#ff8c00!important}
   .stamp b{color:var(--txt);font-weight:600}
   .ctr .lb{display:block;font-size:9px;color:var(--mut);margin-top:1px;line-height:1.2;text-shadow:0 1px 2px #000}
   .insp{display:flex;gap:8px;align-items:end;margin-top:8px}
@@ -242,7 +254,15 @@ function defaults(){
           it('חשמל','ממסרי פחת'), it('חשמל','משגוח'),
       ]},
       { key:'ratz', name:'רצ"ת', doors:['L','C'], items:[...general(['דלת 1','דלת 2']), it('ריהוט','שולחן')] },
-      { key:'mefaked', name:'מפקד', doors:['L','W'], items:[...general(['דלת','חלון']), it('ריהוט','שולחן')] },
+      { key:'mefaked', name:'מפקד', doors:['L','W'], plan:'mefaked', items:[...general(['דלת','חלון']),
+          it('מסכי טלוויזיה','טלוויזיה גדולה – דופן ימין',true),
+          it('שולחן ארוך','מצב שולחן ארוך'),
+          it('שולחן מפקד','מצב שולחן מפקד'),
+          ...pair('עמדת מפקד'),
+          it('ארון תקשורת','מתג שביל Cisco 9200',true),
+          it('ארון תקשורת','מתג גלקסיה Cisco 9200',true),
+          it('ארון תקשורת','מצב ארון תקשורת'),
+      ]},
       { key:'pikud', name:'פיקוד', doors:['L'], items:[...general(['דלת']), it('ריהוט','שולחן')] },
       { key:'tahkur2', name:'תחקור 2', doors:['L','R'], items:[...general(['דלת שמאל','דלת ימין']), it('ריהוט','שולחן')] },
       { key:'tichnun', name:'תכנון', doors:['L','C','W'], items:[...general(['דלת 1','דלת 2','חלון']), it('ריהוט','שולחן')] },
@@ -263,6 +283,20 @@ S.containers.forEach(c => {
   }
   if (!has('ממסרי פחת')) c.items.push(it('חשמל','ממסרי פחת'));
   if (!has('משגוח')) c.items.push(it('חשמל','משגוח'));
+  if (c.key === 'mefaked') {
+    c.plan = 'mefaked';
+    if (!has('טלוויזיה גדולה')) {
+      const old = c.items.find(i => i.group === 'ריהוט' && i.name === 'שולחן' && !i.status && !i.mt);
+      if (old) c.items = c.items.filter(i => i !== old);
+      c.items.push(it('מסכי טלוויזיה','טלוויזיה גדולה – דופן ימין',true),
+          it('שולחן ארוך','מצב שולחן ארוך'),
+          it('שולחן מפקד','מצב שולחן מפקד'),
+          ...pair('עמדת מפקד'),
+          it('ארון תקשורת','מתג שביל Cisco 9200',true),
+          it('ארון תקשורת','מתג גלקסיה Cisco 9200',true),
+          it('ארון תקשורת','מצב ארון תקשורת'));
+    }
+  }
 });
 const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(S));
 const save = () => { saveLocal(); if (window.syncPush) window.syncPush(); };
@@ -283,9 +317,79 @@ function needInspector(){
   return true;
 }
 /* stamp item + container + report with inspector name and time */
-function stamp(c, items){
+/* ---- status history per part: used to detect recurring faults ---- */
+const DAY = 864e5, RECUR_WIN = 60 * DAY;   // two months
+const histKey = e => e.at + '|' + e.s;
+function pruneHist(h){ const cut = Date.now() - 365 * DAY; return h.filter(e => Date.parse(e.at) >= cut).sort((a, b) => a.at < b.at ? -1 : 1).slice(-60); }
+function unionHist(a, b){ const m = new Map(); [...(a || []), ...(b || [])].forEach(e => m.set(histKey(e), e)); return pruneHist([...m.values()]); }
+window.unionHist = unionHist;
+function addHist(i, prevStatus){
+  const h = i.hist || (i.hist = []), last = h[h.length - 1], now = Date.now();
+  const quick = last && last.by === i.by && now - Date.parse(last.at) < 10 * 60 * 1000 && last.s === prevStatus;
+  if (!i.status) { if (quick) h.pop(); }                       // un-marked right away = mistake, forget it
+  else if (quick) Object.assign(last, { s: i.status, at: i.at }); // corrected within 10 minutes = same check
+  else h.push({ s: i.status, at: i.at, by: i.by });
+  i.hist = pruneHist(h);
+}
+/* recurring = marked faulty now, and within the last two months it was faulty before and then marked OK */
+function recurInfo(i){
+  if (!i || i.status !== 'bad') return null;
+  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1);
+  const cur = h[h.length - 1];
+  if (!cur || cur.s !== 'bad') return null;
+  const t = Date.parse(cur.at);
+  let fixed = null, prev = null, sawOk = false, count = 1;
+  for (let k = h.length - 2; k >= 0; k--) {
+    const e = h[k];
+    if (t - Date.parse(e.at) > RECUR_WIN) break;
+    if (e.s === 'ok') { sawOk = true; if (!fixed) fixed = e; }
+    else if (e.s === 'bad' && sawOk) { count++; sawOk = false; if (!prev) prev = e; }
+  }
+  return prev ? { prev, fixed, count } : null;
+}
+const isRecurring = i => !!recurInfo(i);
+function recurHTML(i){
+  const r = recurInfo(i); if (!r) return '';
+  return `<div class="recur">🔁 <b>תקלה חוזרת</b> – ${r.count} תקלות בחודשיים האחרונים.<br>
+    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}</div>`;
+}
+function histHTML(i){
+  const h = (i.hist || []).slice().reverse();
+  if (h.length < 2) return '';
+  return `<details class="hist"><summary>היסטוריית בדיקות (${h.length})</summary><ul style="margin:4px 0;padding-inline-start:18px">
+    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}</li>`).join('')}</ul></details>`;
+}
+function allRecurring(){
+  const out = [];
+  S.containers.forEach((c, ci) => c.items.forEach(i => { const r = recurInfo(i); if (r) out.push({ c, ci, i, r }); }));
+  return out;
+}
+let toastTimer = null;
+function toast(html, onClick){
+  let el = document.getElementById('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.innerHTML = html; el.onclick = () => { el.classList.remove('show'); onClick && onClick(); };
+  el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 9000);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function goToItem(ci, itemId){
+  cur = ci; show('detail');
+  const card = document.querySelector(`.item[data-id="${itemId}"]`);
+  if (card) { card.scrollIntoView({block:'center'}); card.classList.add('flash'); }
+}
+/* called by the sync module when a recurring fault arrives from another phone */
+window.notifyRecurring = list => {
+  if (!list.length) return;
+  const { c, ci, i } = list[0];
+  toast(`🔁 <b>תקלה חוזרת!</b><br>${esc(i.name)} – מכולת ${esc(c.name)}${i.by ? ` (${esc(i.by)})` : ''}${list.length > 1 ? `<br>+ עוד ${list.length - 1}` : ''}<br><span class="sub">הקש לצפייה</span>`,
+    () => goToItem(ci, i.id));
+};
+window.recurringIds = () => new Set(allRecurring().map(x => x.i.id));
+
+function stamp(c, items, prev){
   const now = new Date().toISOString();
-  items.forEach(i => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i); });
+  items.forEach((i, k) => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i);
+    addHist(i, prev ? prev[k] : undefined); });
   c.lastBy = S.meta.inspector; c.lastAt = now;
   S.meta.lastBy = S.meta.inspector; S.meta.lastAt = now; S.meta.date = now.slice(0,10);
   save();
@@ -333,7 +437,8 @@ function renderHome(){
     const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
     const s = stats(c);
     const cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
-    const lbl = s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`;
+    const rc = c.items.filter(isRecurring).length;
+    const lbl = (rc ? '🔁 ' : '') + (s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`);
     return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">
       ${containerSVG(c.doors)}<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}</button>`;
   }).join('');
@@ -345,15 +450,51 @@ function renderHome(){
       </div>
     </div>
     <p class="sub" style="text-align:center">בחר מכולה לבדיקה · הקש על הסמל כדי להעלות את סמל היחידה</p>
+    ${recurBannerHTML()}
     ${installHTML()}`;
 }
 
+function recurBannerHTML(){
+  const list = allRecurring(); if (!list.length) return '';
+  return `<div class="recur-banner"><h3>🔁 תקלות חוזרות (${list.length})</h3>
+    <div class="sub">רכיבים שהתקלקלו שוב אחרי שסומנו תקינים, בטווח של חודשיים</div>
+    ${list.map(x => `<button data-recur="${x.ci}|${x.i.id}">❗ <b>${esc(x.i.name)}</b> – ${esc(x.c.name)} · ${x.r.count} תקלות · אחרונה ${fmtD(x.i.at)}</button>`).join('')}</div>`;
+}
 /* =================== DETAIL =================== */
 let cur = null;
+function planFor(c){ return c.plan === 'mivtzaim' ? planMivtzaim(c) : c.plan === 'mefaked' ? planMefaked(c) : ''; }
+function planMefaked(c){
+  /* top view: big TV on the right narrow wall, long desk facing it, commander desk = head of the T on the left,
+     comms cabinet behind the commander on the left narrow wall. Every part jumps to its own status card. */
+  const F = (g, n) => c.items.find(i => i.group === g && i.name.startsWith(n));
+  const colI = i => !i ? '#4a5f70' : i.status === 'bad' ? (isRecurring(i) ? '#ff8c00' : '#ff4d4f') : i.status === 'ok' ? '#2ecc71' : '#35b6ff';
+  const H = (g, n, draw) => { const i = F(g, n); const k = colI(i);
+    return i ? `<g class="hs" data-item="${i.id}">${draw(k)}</g>` : draw(k); };
+  const g = 'עמדת מפקד';
+  const scr = (n, y, l) => H(g, n, k => `<rect x="108" y="${y}" width="6" height="20" fill="#222" stroke="${k}" stroke-width="1.3"/><text x="122" y="${y+13}" text-anchor="middle" style="font-size:5px">${l}</text>`);
+  const pc  = (n, y, l) => H(g, n, k => `<rect x="94" y="${y}" width="9" height="12" rx="1" fill="#2b3a48" stroke="${k}" stroke-width="1.2"/><text x="98.5" y="${y+8}" text-anchor="middle" style="font-size:5px">${l}</text>`);
+  return `<svg class="plan" viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8" y="8" width="304" height="152" fill="#0b1f31" stroke="#8a5a2b" stroke-width="6"/>
+    ${H('כללי','דלת', k => `<rect x="20" y="155" width="36" height="9" fill="#f6f6f2" stroke="${k}" stroke-width="1.5"/>
+      <path d="M20 157 A36 36 0 0 1 56 121" fill="none" stroke="#f6f6f2" stroke-width=".8" stroke-dasharray="2 2"/>
+      <text x="38" y="172" text-anchor="middle">דלת</text>`)}
+    ${H('כללי','חלון', k => `<rect x="222" y="156" width="40" height="7" fill="#9fd3f0" stroke="${k}" stroke-width="1.5"/><text x="242" y="172" text-anchor="middle">חלון</text>`)}
+    ${H('מסכי טלוויזיה','טלוויזיה גדולה', k => `<rect x="301" y="48" width="8" height="76" fill="#111" stroke="${k}" stroke-width="2"/><text x="288" y="90" text-anchor="middle">TV</text><rect x="278" y="48" width="31" height="76" fill="transparent"/>`)}
+    ${H('שולחן ארוך','מצב שולחן ארוך', k => `<rect x="118" y="75" width="150" height="24" rx="2" fill="#5b4632" stroke="${k}" stroke-width="1.5"/><text x="195" y="90" text-anchor="middle">שולחן ארוך</text>`)}
+    ${H('שולחן מפקד','מצב שולחן מפקד', k => `<rect x="90" y="26" width="28" height="122" rx="2" fill="#5b4632" stroke="${k}" stroke-width="1.5"/><text x="104" y="142" text-anchor="middle" style="font-size:6px">שולחן מפקד</text>`)}
+    ${scr('מסך גלקסיה', 44, 'מסך G')}${scr('מסך שביל', 100, 'מסך S')}
+    ${pc('מחשב גלקסיה', 48, 'G')}${pc('מחשב שביל', 104, 'S')}
+    <g class="hs" data-jump="${g}"><circle cx="72" cy="87" r="8" fill="#26394a" stroke="#8fb0c9" stroke-width="1"/><text x="72" y="89.5" text-anchor="middle" style="font-size:5.5px">מפקד</text></g>
+    ${H('ארון תקשורת','מצב ארון', k => `<rect x="13" y="60" width="38" height="54" fill="#1c2a38" stroke="${k}" stroke-width="2"/><text x="32" y="108" text-anchor="middle">ארון תקש'</text>`)}
+    ${H('ארון תקשורת','מתג שביל', k => `<rect x="16" y="66" width="32" height="8" fill="#2e8b57" stroke="${k}" stroke-width="1.2"/><text x="32" y="72" text-anchor="middle" style="font-size:5px">מתג שביל</text>`)}
+    ${H('ארון תקשורת','מתג גלקסיה', k => `<rect x="16" y="77" width="32" height="8" fill="#2f5aa8" stroke="${k}" stroke-width="1.2"/><text x="32" y="83" text-anchor="middle" style="font-size:5px">מתג גלקסיה</text>`)}
+  </svg>
+  <p class="sub" style="text-align:center;margin:2px 0 0">מבט מלמעלה · הקש על אמצעי בשרטוט כדי לעבור ישר לסימון שלו · G=גלקסיה S=שביל</p>`;
+}
 function planMivtzaim(c){
   /* find item by group + name prefix; each drawn part links straight to its status card */
   const F = (g, n) => c.items.find(i => i.group === g && i.name.startsWith(n));
-  const colI = i => !i ? '#4a5f70' : i.status === 'bad' ? '#ff4d4f' : i.status === 'ok' ? '#2ecc71' : '#35b6ff';
+  const colI = i => !i ? '#4a5f70' : i.status === 'bad' ? (isRecurring(i) ? '#ff8c00' : '#ff4d4f') : i.status === 'ok' ? '#2ecc71' : '#35b6ff';
   const H = (g, n, draw) => { const i = F(g, n); const k = colI(i);
     return i ? `<g class="hs" data-item="${i.id}">${draw(k)}</g>` : draw(k); };
   const scr = (g, n, x, y) => H(g, n, k => `<rect x="${x}" y="${y}" width="18" height="6" fill="#222" stroke="${k}" stroke-width="1.3"/>`);
@@ -387,7 +528,7 @@ function planMivtzaim(c){
 }
 
 function itemHTML(i){
-  return `<div class="item ${i.status||''}" data-id="${i.id}">
+  return `<div class="item ${i.status||''}${isRecurring(i) ? ' recurring' : ''}" data-id="${i.id}">
     <div class="row"><span class="name">${esc(i.name)}</span>
       <button class="ico" data-edit="${i.id}" title="עריכה">✏️</button>
       <button class="ico" data-del="${i.id}" title="מחיקה">🗑️</button></div>
@@ -396,7 +537,7 @@ function itemHTML(i){
       <button class="b ${i.status==='bad'?'on':''}" data-st="bad" data-i="${i.id}">✖ לא תקין</button></div>
     <div class="f ${i.status==='bad'||i.note?'':'hidden'}" data-notebox="${i.id}"><label>הערה / תיאור תקלה</label>
       <input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה"></div>
-    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}</div>
+    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${histHTML(i)}</div>
   </div>`;
 }
 
@@ -410,7 +551,7 @@ function renderDetail(){
       <div class="insp"><div class="f"><label>שם הבודק (נוכחי)</label><input id="cInsp" value="${esc(S.meta.inspector)}" placeholder="הקלד שם"></div></div>
       <div class="stamp" id="cLast">${c.lastBy ? `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : 'המכולה טרם נבדקה'}</div>
       <div class="front">${containerSVG(c.doors)}</div>
-      ${c.plan === 'mivtzaim' ? planMivtzaim(c) : ''}
+      ${planFor(c)}
       <div class="prog"><i style="width:${s.t ? s.done / s.t * 100 : 0}%"></i></div>
       <div class="sum"><span>נבדקו ${s.done}/${s.t}</span><span>תקין: <b class="ok">${s.ok}</b></span><span>לא תקין: <b class="bad">${s.bad}</b></span></div>
       ${groups.map(g => `<div class="grp" data-g="${esc(g)}"><h3><span>${esc(g)}</span>
@@ -430,7 +571,7 @@ function renderReport(){
       <div class="stamp" style="margin:0 0 6px">בודק אחרון: ${c.lastBy ? `<b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : '—'}</div>
       <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th></tr></thead><tbody>
       ${c.items.map(i => `<tr><td>${esc(i.group)}</td><td>${esc(i.name)}</td><td class="sn">${i.hasSN ? esc(i.sn) || '—' : ''}</td>
-        <td class="${i.status||''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
+        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
       </tbody></table></div>`;
   }).join('');
   document.getElementById('report').innerHTML = `
@@ -442,6 +583,7 @@ function renderReport(){
       </div>
       <div class="stamp">בדיקה אחרונה: ${m.lastBy ? `<b>${esc(m.lastBy)}</b> · ${fmt(m.lastAt)}` : 'טרם בוצעה'}</div>
       <div class="f"><label>הערות כלליות</label><textarea id="mNotes" rows="2">${esc(m.notes)}</textarea></div>
+      ${(() => { const rl = allRecurring(); return rl.length ? `<div class="recur" style="margin-top:10px">🔁 <b>תקלות חוזרות (${rl.length}):</b><br>${rl.map(x => `${esc(x.c.name)} – ${esc(x.i.name)} (${x.r.count} תקלות, קודמת ${fmtD(x.r.prev.at)})`).join('<br>')}</div>` : ''; })()}
       <div class="sum"><span>סה"כ רכיבים: <b>${tot.t}</b></span><span>תקין: <b class="ok">${tot.ok}</b></span>
         <span>לא תקין: <b class="bad">${tot.bad}</b></span><span>לא נבדק: <b>${tot.t - tot.ok - tot.bad}</b></span></div>
       <div class="share noprint" id="syncBox">${syncHTML()}</div>
@@ -485,6 +627,7 @@ document.addEventListener('click', e => {
   if (t.id === 'backBtn') return show('home');
   if (t.dataset.open !== undefined) { cur = +t.dataset.open; return show('detail'); }
   if (t.id === 'emb') return document.getElementById('embFile').click();
+  if (t.dataset.recur) { const [ci, iid] = t.dataset.recur.split('|'); return goToItem(+ci, iid); }
   if (t.dataset.item) {
     const card = document.querySelector(`.item[data-id="${t.dataset.item}"]`);
     if (card) { card.scrollIntoView({block:'center'}); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
@@ -497,15 +640,20 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.st) {
     if (!needInspector()) return;
-    const i = find(t.dataset.i); i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i]);
+    const i = find(t.dataset.i), before = i.status; i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
     card_stamp(i);
-    const card = t.closest('.item'); card.className = 'item ' + (i.status || '');
+    const card = t.closest('.item'); card.className = 'item ' + (i.status || '') + (isRecurring(i) ? ' recurring' : '');
+    const r = recurInfo(i);
+    if (r) {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      alert(`🔁 תקלה חוזרת!\n${i.name} – מכולת ${S.containers[cur].name}\n\nתקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ' (' + r.prev.by + ')' : ''}\nסומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ' (' + r.fixed.by + ')' : ''}\nסה"כ ${r.count} תקלות בחודשיים האחרונים.`);
+    }
     card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b.dataset.st === i.status));
     card.querySelector('[data-notebox]').classList.toggle('hidden', !(i.status === 'bad' || i.note));
     if (i.status === 'bad') card.querySelector('[data-note]').focus();
     refreshSummary(); return;
   }
-  if (t.dataset.allok) { if (!needInspector()) return; const its = S.containers[cur].items.filter(i => i.group === t.dataset.allok); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its); return keepScroll(renderDetail); }
+  if (t.dataset.allok) { if (!needInspector()) return; const its = S.containers[cur].items.filter(i => i.group === t.dataset.allok); const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); return keepScroll(renderDetail); }
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
   if (t.id === 'addItem') return openDlg(null);
@@ -540,7 +688,7 @@ document.addEventListener('input', e => {
 
 function card_stamp(i){
   const el = document.querySelector(`[data-stamp="${i.id}"]`);
-  if (el) el.innerHTML = i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '';
+  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + histHTML(i);
   const c = S.containers[cur], l = document.getElementById('cLast');
   if (l) l.innerHTML = `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}`;
 }
@@ -580,7 +728,7 @@ function refreshSummary(){
   document.querySelector('#detail .prog i').style.width = (s.t ? s.done / s.t * 100 : 0) + '%';
   document.querySelector('#detail .sum').innerHTML = `<span>נבדקו ${s.done}/${s.t}</span><span>תקין: <b class="ok">${s.ok}</b></span><span>לא תקין: <b class="bad">${s.bad}</b></span>`;
   const plan = document.querySelector('#detail .plan');
-  if (plan) { const tmp = document.createElement('div'); tmp.innerHTML = planMivtzaim(c); plan.replaceWith(tmp.querySelector('.plan')); }
+  if (plan) { const tmp = document.createElement('div'); tmp.innerHTML = planFor(c); plan.replaceWith(tmp.querySelector('.plan')); }
 }
 
 /* add / edit dialog */
@@ -636,8 +784,8 @@ function summaryText(){
   S.containers.forEach(c => {
     const s = stats(c);
     L.push(`▪️ ${c.name}: ✅${s.ok} ❌${s.bad} ⏳${s.t - s.done}${c.lastBy ? ` (${c.lastBy}, ${fmtD(c.lastAt)})` : ''}`);
-    c.items.filter(i => i.status === 'bad').forEach(i =>
-      L.push(`   ❌ ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}`));
+    c.items.filter(i => i.status === 'bad').forEach(i => { const r = recurInfo(i);
+      L.push(`   ${r ? '🔁' : '❌'} ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}${r ? ` (תקלה חוזרת – ${r.count} בחודשיים, קודמת ${fmtD(r.prev.at)})` : ''}`); });
   });
   if (m.notes) L.push('', 'הערות: ' + m.notes);
   return L.join('\n');
@@ -673,6 +821,7 @@ function mergeReport(d){
       const newer = ri.at && (!li.at || ri.at > li.at);
       if (newer) { Object.assign(li, { status: ri.status, note: ri.note, by: ri.by, at: ri.at }); touch(li); upd++; }
       if (ri.sn && (newer || !li.sn)) li.sn = ri.sn;
+      if (ri.hist && ri.hist.length) { const h = unionHist(li.hist, ri.hist); if (h.length !== (li.hist || []).length) { li.hist = h; touch(li); } }
     });
     if (rc.lastAt && (!c.lastAt || rc.lastAt > c.lastAt)) { c.lastBy = rc.lastBy; c.lastAt = rc.lastAt; }
   });
@@ -702,9 +851,9 @@ function download(name, content, type){
 function exportCsv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['דוח בדיקות פלגה קלה 5252'], ['בודק אחרון', S.meta.lastBy || S.meta.inspector], ['מועד בדיקה אחרונה', fmt(S.meta.lastAt)], [],
-    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד']];
+    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת']];
   S.containers.forEach(c => c.items.forEach(i => lines.push([c.name, i.group, i.name, i.hasSN ? i.sn : '',
-    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at)])));
+    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : ''])));
   download(`דוח_בדיקות_5252_${S.meta.date}.csv`, '﻿' + lines.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -759,7 +908,7 @@ let team = null, unsubs = [], synced = {}, syncedC = {}, syncedM = '', timer = n
 const J = o => JSON.stringify(o);
 /* same key order everywhere so JSON comparison works */
 const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
-  status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, ord });
+  status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [], ord });
 const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '' });
 const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
 function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
@@ -781,19 +930,24 @@ window.syncPush = () => { if (!team) return; clearTimeout(timer); timer = setTim
 
 function applyItems(snap){
   if (timer) push();                          // send my pending edits first
+  const recBefore = window.recurringIds();
   const local = {}; A.S.containers.forEach(c => c.items.forEach(i => { local[i.id] = i; }));
   const lm = localMap(), ids = new Set(), by = {};
   snap.docs.forEach(d => {
     const x = d.data(), id = d.id; ids.add(id);
     const dirty = local[id] && synced[id] !== undefined && J(lm[id]) !== synced[id];
     const item = dirty ? local[id] : { id, group: x.group, name: x.name, hasSN: !!x.hasSN, sn: x.sn || '', status: x.status || null,
-      note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0 };
+      note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [] };
     if (!dirty) synced[id] = J(norm(x, x.ckey, x.ord));
     (by[x.ckey] ||= []).push([dirty ? lm[id].ord : (x.ord ?? 0), item]);
   });
   for (const id of Object.keys(synced)) if (!ids.has(id)) delete synced[id];   // deleted by someone else
   A.S.containers.forEach(c => { if (by[c.key]) c.items = by[c.key].sort((a, b) => a[0] - b[0]).map(x => x[1]); });
   A.saveLocal(); A.rerender();
+  /* a recurring fault reported from another phone -> pop-up alert here too */
+  const fresh = [];
+  A.S.containers.forEach((c, ci) => c.items.forEach(i => { if (!recBefore.has(i.id) && isRecurring(i)) fresh.push({ c, ci, i }); }));
+  window.notifyRecurring(fresh);
 }
 /* "last inspector" fields: the newer date wins; if mine is newer, send it back up */
 function mergeContainers(docs){
@@ -838,14 +992,14 @@ async function connect(code){
       const by = {};
       snap.docs.forEach(d => { const x = d.data();
         (by[x.ckey] ||= []).push([x.ord ?? 0, { id: d.id, group: x.group, name: x.name, hasSN: !!x.hasSN, sn: x.sn || '',
-          status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0 }]);
+          status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [] }]);
         synced[d.id] = J(norm(x, x.ckey, x.ord)); });
       A.S.containers.forEach(c => {
         const list = (by[c.key] || []).sort((a, b) => a[0] - b[0]).map(x => x[1]);
         c.items.forEach(li => {
           const m = cloud[key(c.key, li.group, li.name)];
           if (m) { const ci = list.find(i => i.id === m.id);
-            if (ci && (li.mt || 0) > (ci.mt || 0)) Object.assign(ci, { sn: li.sn, status: li.status, note: li.note, by: li.by, at: li.at, mt: li.mt }); }
+            if (ci && (li.mt || 0) > (ci.mt || 0)) Object.assign(ci, { sn: li.sn, status: li.status, note: li.note, by: li.by, at: li.at, mt: li.mt, hist: window.unionHist(ci.hist, li.hist) }); }
           else if (li.mt) list.push(li);           // item I added myself
         });
         if (list.length) c.items = list;
