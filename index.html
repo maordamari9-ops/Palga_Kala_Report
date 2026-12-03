@@ -885,7 +885,8 @@ function renderDetail(){
       ${groups.map(g => `<div class="grp" data-g="${esc(g)}"><h3><span>${esc(g)}</span>
           <button class="btn sm" data-allok="${esc(g)}">הכל תקין</button></h3>
           ${c.items.filter(i => i.group === g).map(itemHTML).join('')}</div>`).join('')}
-      <div class="acts"><button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
+      <div class="acts"><button class="btn pri" id="sendWa">📲 סיום בדיקה – שלח סיכום בוואטסאפ</button>
+        <button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
     </div>`;
 }
 
@@ -916,6 +917,11 @@ function renderReport(){
       <div class="sum"><span>סה"כ רכיבים: <b>${tot.t}</b></span><span>תקין: <b class="ok">${tot.ok}</b></span>
         <span>לא תקין: <b class="bad">${tot.bad}</b></span><span>לא נבדק: <b>${tot.t - tot.ok - tot.bad}</b></span></div>
       <div class="share noprint" id="syncBox">${syncHTML()}</div>
+      <div class="share noprint">
+        <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">📲 סיכום בדיקה בוואטסאפ</h3>
+        <p class="sub" style="margin:0 0 8px">בסיום בדיקת מכולה נפתח וואטסאפ לשיחה עם המספר הזה, עם הסיכום מוכן לשליחה. ההגדרה משותפת לכל הצוות.</p>
+        <input id="waPhone" inputmode="tel" placeholder="לדוגמה 05X-XXXXXXX" value="${esc(S.meta.waPhone || '')}" autocomplete="off" style="direction:ltr;text-align:left">
+      </div>
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">שליחה וקליטה של דוחות</h3>
         <p class="sub" style="margin:0 0 8px">החייל שולח את הדוח בוואטסאפ, והמפקד קולט אותו לאפליקציה שלו.</p>
@@ -1251,6 +1257,7 @@ document.addEventListener('click', e => {
     if (g) { g.scrollIntoView({block:'start'}); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); }
     return;
   }
+  if (t.id === 'sendWa') return sendContainerWa(S.containers[cur]);
   if (t.dataset.voice) return voiceMark(find(t.dataset.voice));
   if (t.dataset.dictate) return dictateNote(find(t.dataset.dictate));
   if (t.dataset.st) {
@@ -1271,12 +1278,13 @@ document.addEventListener('click', e => {
     card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b.dataset.st === i.status));
     card.querySelector('[data-notebox]').classList.toggle('hidden', !(i.status === 'bad' || i.note));
     if (i.status === 'bad') card.querySelector('[data-note]').focus();
-    refreshSummary(); updateFaultBadge(); return;
+    refreshSummary(); updateFaultBadge(); maybeOfferSend(); return;
   }
   if (t.dataset.allok) { if (!needInspector()) return;
     const grp = S.containers[cur].items.filter(i => i.group === t.dataset.allok), its = grp.filter(i => i.status !== 'bad'), open = grp.length - its.length;
     const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); keepScroll(renderDetail);
     if (open) toast(`⚠️ ${open} תקלות פתוחות בקבוצה לא סומנו – סוגרים כל אחת עם הסבר הטכנאי`);
+    else maybeOfferSend();
     return; }
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
@@ -1308,7 +1316,48 @@ document.addEventListener('input', e => {
   else if (t.id === 'mInsp' || t.id === 'cInsp') { S.meta.inspector = t.value.trim(); save(); }
   else if (t.id === 'mDate') { S.meta.date = t.value; save(); }
   else if (t.id === 'mNotes') { S.meta.notes = t.value; save(); }
+  else if (t.id === 'waPhone') { S.meta.waPhone = t.value.trim(); save(); }
 });
+
+/* =================== WhatsApp summary of one container =================== */
+/* 05X-XXXXXXX -> 9725XXXXXXXX (wa.me needs the international form, digits only) */
+function waNumber(raw){ let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; }
+function containerSummary(c){
+  const s = stats(c), L = [];
+  L.push(`📋 סיכום בדיקה – מכולת ${c.name}`);
+  L.push(`בודק: ${c.lastBy || S.meta.inspector || '—'} · ${fmt(c.lastAt) || fmt(new Date().toISOString())}`);
+  L.push(`כשירות: ${s.t ? Math.round(s.ok / s.t * 100) : 0}% · ✅ ${s.ok} תקין · ❌ ${s.bad} לא תקין · ⏳ ${s.t - s.done} לא נבדק`);
+  if (c.corner) L.push(`📡 IP-20: ${c.mast === 'rf' ? 'RF' : 'ניוח'} · קישור ל: ${linkedNames(c).join(', ') || 'אין'}`);
+  const bad = c.items.filter(i => i.status === 'bad');
+  if (bad.length) {
+    L.push('', 'תקלות:');
+    bad.forEach(i => { const r = recurInfo(i);
+      L.push(`${r ? '🔁' : '❌'} ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}${r ? ` (חוזרת – ${r.count} בחודשיים)` : ''}`); });
+  } else if (s.done === s.t) L.push('', '✅ כל הרכיבים תקינים');
+  const fixed = c.items.map(lastFix).filter(e => e && Date.now() - Date.parse(e.at) < DAY);
+  if (fixed.length) { L.push('', 'נסגרו היום:'); c.items.forEach(i => { const e = lastFix(i); if (e && Date.now() - Date.parse(e.at) < DAY) L.push(`🔧 ${i.name}: ${e.fix} (${e.by})`); }); }
+  return L.join('\n');
+}
+function sendContainerWa(c){
+  let num = waNumber(S.meta.waPhone);
+  if (num.length < 11) {
+    const v = prompt('לאיזה מספר לשלוח את הסיכום? (נשמר לכל הצוות)', S.meta.waPhone || '');
+    if (!v) return;
+    S.meta.waPhone = v.trim(); save(); num = waNumber(v);
+    if (num.length < 11) { toast('מספר הטלפון לא תקין'); return; }
+  }
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(containerSummary(c))}`, '_blank');
+}
+/* when the last part of a container gets marked, offer to send the summary (once per completion) */
+const completeOffered = new Set();
+function maybeOfferSend(){
+  const c = S.containers[cur]; if (!c) return;
+  const s = stats(c);
+  if (s.done < s.t) { completeOffered.delete(c.key); return; }
+  if (completeOffered.has(c.key)) return;
+  completeOffered.add(c.key);
+  toast(`✅ <b>בדיקת מכולת ${esc(c.name)} הושלמה</b><br>📲 הקש כאן לשליחת הסיכום בוואטסאפ`, () => sendContainerWa(c));
+}
 
 function card_stamp(i){
   const el = document.querySelector(`[data-stamp="${i.id}"]`);
@@ -1335,6 +1384,7 @@ document.getElementById('closeDlg').addEventListener('close', () => {
   i.status = 'ok'; stamp(S.containers[cur], [i], ['bad'], { tech, fix });
   keepScroll(renderDetail); updateFaultBadge();
   toast(`✅ <b>התקלה נסגרה</b><br>${esc(i.name)} · ${esc(tech)}`);
+  setTimeout(maybeOfferSend, 2500);
 });
 /* =================== voice (speech-to-text, Hebrew) ===================
    Uses the phone's built-in speech recognition (Chrome on Android, Safari on iPhone).
@@ -1688,7 +1738,7 @@ const J = o => JSON.stringify(o);
 const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
   status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [], ord });
 const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '', name: c.name || '', mast: c.mast || '', links: window.linksDoc(c), cfgAt: c.cfgAt || 0 });
-const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
+const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '', waPhone: A.S.meta.waPhone || '' });
 function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
 const col = n => collection(db, 'teams', team, n);
 const ref = (n, id) => doc(db, 'teams', team, n, id);
@@ -1742,9 +1792,10 @@ function mergeContainers(docs){
 }
 function mergeMeta(x){
   const m = A.S.meta, dirty = syncedM && J(metaDoc()) !== syncedM;
-  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '' };
+  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '', waPhone: x.waPhone || '' };
   if (cloud.lastAt && (!m.lastAt || cloud.lastAt >= m.lastAt)) { m.lastBy = cloud.lastBy; m.lastAt = cloud.lastAt; }
   if (!dirty && (cloud.notes || syncedM)) m.notes = cloud.notes;
+  if (!dirty && cloud.waPhone) m.waPhone = cloud.waPhone;
   syncedM = J(cloud);
   return J(metaDoc()) !== syncedM;
 }
