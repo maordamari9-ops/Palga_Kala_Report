@@ -221,6 +221,11 @@
   .barrow .lbl{flex:0 0 46%;font-size:13px} .barrow .trk{flex:1;height:14px;background:#0b2236;border-radius:7px;overflow:hidden}
   .barrow .trk i{display:block;height:100%;background:linear-gradient(90deg,#ff8c00,#ff4d4f)} .barrow .n{flex:0 0 24px;font-weight:700;font-size:13px}
   /* lock screen */
+  /* roles: only the admin changes parts; the viewer only looks */
+  html[data-role="user"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore),
+  html[data-role="viewer"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport){display:none!important}
+  html[data-role="user"] :is([data-mast],[data-linkto],[data-linkall]),
+  html[data-role="viewer"] :is(.sw button,[data-mast],[data-linkto],[data-linkall]){opacity:.45}
   .lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
     background:radial-gradient(circle at 50% 35%,rgba(20,60,95,.96),rgba(4,12,22,.98));padding:24px;text-align:center}
   .lock img{width:110px;filter:drop-shadow(0 0 14px rgba(255,60,40,.5))}
@@ -265,6 +270,7 @@
     <div class="hmid">
       <h1 id="hdr">פלגה קלה 5252</h1>
       <button class="sync-st" id="syncSt" data-go="report">⚪ לא מסונכרן</button>
+      <button class="sync-st" id="roleBadge" title="החלפת משתמש"></button>
       <button class="btn sm hidden" id="backBtn">→ חזרה</button>
     </div>
     <img class="side-emb l" id="embL" alt="סמל חיל התקשוב">
@@ -920,7 +926,7 @@ function renderReport(){
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">📲 סיכום בדיקה בוואטסאפ</h3>
         <p class="sub" style="margin:0 0 8px">בסיום בדיקת מכולה נפתח וואטסאפ לשיחה עם המספר הזה, עם הסיכום מוכן לשליחה. ההגדרה משותפת לכל הצוות.</p>
-        <input id="waPhone" inputmode="tel" placeholder="לדוגמה 05X-XXXXXXX" value="${esc(S.meta.waPhone || '')}" autocomplete="off" style="direction:ltr;text-align:left">
+        <input id="waPhone" inputmode="tel" placeholder="ברירת מחדל: 0527380860" value="${esc(S.meta.waPhone || '')}" autocomplete="off" style="direction:ltr;text-align:left">
       </div>
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">שליחה וקליטה של דוחות</h3>
@@ -1214,6 +1220,7 @@ function show(view){
   if (view === 'dash') renderDash();
   if (view === 'search') renderSearch();
   updateFaultBadge();
+  if (window.applyRole) applyRole();
   scrollTo(0, 0);
 }
 const find = iid => S.containers[cur].items.find(i => i.id === iid);
@@ -1338,8 +1345,9 @@ function containerSummary(c){
   if (fixed.length) { L.push('', 'נסגרו היום:'); c.items.forEach(i => { const e = lastFix(i); if (e && Date.now() - Date.parse(e.at) < DAY) L.push(`🔧 ${i.name}: ${e.fix} (${e.by})`); }); }
   return L.join('\n');
 }
+const DEFAULT_WA = '0527380860';   // used when the team has not set another number
 function sendContainerWa(c){
-  let num = waNumber(S.meta.waPhone);
+  let num = waNumber(S.meta.waPhone || DEFAULT_WA);
   if (num.length < 11) {
     const v = prompt('לאיזה מספר לשלוח את הסיכום? (נשמר לכל הצוות)', S.meta.waPhone || '');
     if (!v) return;
@@ -1348,6 +1356,36 @@ function sendContainerWa(c){
   }
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(containerSummary(c))}`, '_blank');
 }
+/* =================== automatic e-mail summary (EmailJS, free plan) ===================
+   Fill the 3 values from emailjs.com. The recipient address lives in the EmailJS template, not here.
+   Mails that fail (no signal) wait in a queue and are sent when the phone is back online. */
+const EMAILJS = { service: '', template: '', key: '' };
+const MAILQ = 'ctr5252_mailq';
+const mailReady = () => EMAILJS.service && EMAILJS.template && EMAILJS.key;
+async function postMail(params){
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: params }) });
+  if (!r.ok) throw new Error(r.status + ' ' + await r.text());
+}
+async function flushMail(){
+  if (!mailReady() || !navigator.onLine) return;
+  const q = JSON.parse(localStorage.getItem(MAILQ) || '[]'); if (!q.length) return;
+  const left = [];
+  for (const m of q) { try { await postMail(m); } catch { left.push(m); } }
+  localStorage.setItem(MAILQ, JSON.stringify(left));
+  if (q.length > left.length) toast(`📧 נשלחו ${q.length - left.length} סיכומים במייל`);
+}
+function emailSummary(c){
+  if (!mailReady()) return;
+  const s = stats(c), q = JSON.parse(localStorage.getItem(MAILQ) || '[]');
+  q.push({ subject: `סיכום בדיקה – מכולת ${c.name} – ${s.bad ? s.bad + ' תקלות' : 'תקין'} – ${fmtD(new Date().toISOString())}`,
+    container: c.name, inspector: c.lastBy || S.meta.inspector || '', readiness: (s.t ? Math.round(s.ok / s.t * 100) : 0) + '%', summary: containerSummary(c) });
+  localStorage.setItem(MAILQ, JSON.stringify(q));
+  flushMail();
+}
+addEventListener('online', flushMail);
+setTimeout(flushMail, 4000);
+
 /* when the last part of a container gets marked, offer to send the summary (once per completion) */
 const completeOffered = new Set();
 function maybeOfferSend(){
@@ -1356,6 +1394,7 @@ function maybeOfferSend(){
   if (s.done < s.t) { completeOffered.delete(c.key); return; }
   if (completeOffered.has(c.key)) return;
   completeOffered.add(c.key);
+  emailSummary(c);                      // automatic, no tap needed
   toast(`✅ <b>בדיקת מכולת ${esc(c.name)} הושלמה</b><br>📲 הקש כאן לשליחת הסיכום בוואטסאפ`, () => sendContainerWa(c));
 }
 
@@ -1495,7 +1534,7 @@ document.addEventListener('click', async e => {
 });
 window.parseVoice = parseVoice;
 
-function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
+function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); if (window.applyRole) applyRole(); }
 
 /* =================== live sync UI (Firebase) =================== */
 const TEAM_KEY = 'ctr5252_team';
@@ -1688,9 +1727,48 @@ function entryCode(){ const d = new Date(); d.setDate(d.getDate() + 1);
   return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + d.getFullYear(); }
 const lockEl = document.getElementById('lock');
 document.getElementById('lockEmb').src = EMB_UNIT;
-function tryUnlock(){
-  const inp = document.getElementById('lockCode');
-  if (inp.value.trim() === entryCode()) {
+/* ---- roles: soldier = tomorrow's date, admin / viewer = fixed passwords (stored only as hashes) ---- */
+const ADMIN_H = 'eed63e270e0bacae5935ad71becb1193c501aa376a0e7aef5a8694b8994b3ddd';
+const VIEW_H  = '5d45375cc25050533272047a027b5bde9e2ebd260b9e4915e89247aaea866d6b';
+const ROLE_KEY = 'ctr5252_role';
+let ROLE = sessionStorage.getItem(ROLE_KEY) || 'user';
+async function sha(t){ if (!crypto.subtle) return '';
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const ROLE_LBL = { admin: '👑 מנהל', user: '🪖 בודק', viewer: '👁️ צופה בלבד' };
+function applyRole(){
+  document.documentElement.dataset.role = ROLE;
+  document.getElementById('roleBadge').textContent = ROLE_LBL[ROLE];
+  if (ROLE === 'viewer') document.querySelectorAll('#detail input, #detail textarea, #report input:not(#teamCode), #report textarea, #closeForm textarea, #closeForm input').forEach(e => { e.readOnly = true; });
+}
+const ADMIN_SEL = '#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,#emb,[data-mast],[data-linkto],[data-linkall]';
+const WRITE_SEL = ADMIN_SEL + ',.sw button,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport,#closeForm [value="save"]';
+/* runs before every other click handler: blocks what this role may not do */
+document.addEventListener('click', e => {
+  if (ROLE === 'admin') return;
+  const t = e.target.closest(ROLE === 'viewer' ? WRITE_SEL : ADMIN_SEL); if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  toast(ROLE === 'viewer' ? '👁️ מצב צפייה בלבד – אין אפשרות לשנות' : '🔒 שינוי רכיבים והגדרות – למנהל בלבד');
+}, true);
+document.addEventListener('beforeinput', e => {
+  if (ROLE !== 'viewer') return;
+  if (e.target.closest('#lockCode, #sQ, #teamCode, #sFrom, #sTo')) return;
+  e.preventDefault();
+}, true);
+document.getElementById('roleBadge').addEventListener('click', () => {
+  if (!confirm('להחליף משתמש? תתבקש להזין קוד כניסה מחדש.')) return;
+  sessionStorage.removeItem('ctr5252_unlocked'); sessionStorage.removeItem(ROLE_KEY);
+  document.getElementById('lockCode').value = ''; document.getElementById('lockErr').textContent = '';
+  lockEl.classList.remove('hidden'); setTimeout(() => document.getElementById('lockCode').focus(), 200);
+});
+
+async function tryUnlock(){
+  const inp = document.getElementById('lockCode'), v = inp.value.trim();
+  let role = v === entryCode() ? 'user' : null;
+  if (!role) { const h = await sha('pk5252|' + v); role = h === ADMIN_H ? 'admin' : h === VIEW_H ? 'viewer' : null; }
+  if (role) {
+    ROLE = role; sessionStorage.setItem(ROLE_KEY, role); applyRole(); keepScroll(() => {});
+    if (!document.getElementById('detail').classList.contains('hidden')) renderDetail();
+    toast(`${ROLE_LBL[role]} – ברוך הבא`);
     sessionStorage.setItem('ctr5252_unlocked', entryCode());
     lockEl.classList.add('hidden'); FLY_START = Date.now();
     document.querySelectorAll('.side-emb').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
@@ -1702,6 +1780,7 @@ function tryUnlock(){
 }
 document.getElementById('lockGo').addEventListener('click', tryUnlock);
 document.getElementById('lockCode').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+window.applyRole = applyRole; applyRole();
 if (sessionStorage.getItem('ctr5252_unlocked') === entryCode()) lockEl.classList.add('hidden');
 else setTimeout(() => document.getElementById('lockCode').focus(), 300);
 
