@@ -158,7 +158,28 @@
   /* ---------- bottom bar ---------- */
   nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(4,12,22,.94);border-top:1px solid var(--line)}
-  nav.bar .btn{flex:1;max-width:200px}
+  nav.bar .btn{flex:1;max-width:200px;padding:8px 6px}
+  nav.bar .btn .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;margin-inline-start:4px}
+  /* container not checked for 14+ days */
+  .ctr.stale svg{filter:drop-shadow(0 0 3px #ff2d2d) drop-shadow(0 0 10px rgba(255,45,45,.75)) saturate(1.5) hue-rotate(-28deg)}
+  .ctr .stale-l{display:block;font-size:10px;font-weight:700;color:#ff5c5c;text-shadow:0 1px 2px #000}
+  /* closed fault */
+  .fixed{margin-top:8px;padding:8px;border-radius:10px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.5);font-size:13px;line-height:1.45}
+  /* faults screen */
+  .fcard{display:block;width:100%;text-align:right;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:rgba(4,16,28,.7)}
+  .fcard.open{border-color:rgba(255,77,79,.7)} .fcard.recurring{border-color:#ff8c00}
+  .fcard .t{font-weight:700;font-size:15px} .fcard .m{font-size:12px;color:var(--mut);margin-top:3px}
+  .days{float:left;font-size:12px;font-weight:700;color:#ff5c5c}
+  .barrow{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;background:none;border:0;padding:0;text-align:right}
+  .barrow .lbl{flex:0 0 46%;font-size:13px} .barrow .trk{flex:1;height:14px;background:#0b2236;border-radius:7px;overflow:hidden}
+  .barrow .trk i{display:block;height:100%;background:linear-gradient(90deg,#ff8c00,#ff4d4f)} .barrow .n{flex:0 0 24px;font-weight:700;font-size:13px}
+  /* lock screen */
+  .lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:radial-gradient(circle at 50% 35%,rgba(20,60,95,.96),rgba(4,12,22,.98));padding:24px;text-align:center}
+  .lock img{width:110px;filter:drop-shadow(0 0 14px rgba(255,60,40,.5))}
+  .lock h2{margin:0;font-size:20px} .lock input{max-width:240px;text-align:center;font-size:24px;letter-spacing:4px;direction:ltr}
+  .lock .btn{min-width:160px;font-size:16px} .lock.hidden{display:none}
+  .lock.shake input{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 
   /* ---------- report ---------- */
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -202,16 +223,40 @@
   <section id="home"></section>
   <section id="detail" class="hidden"></section>
   <section id="report" class="hidden"></section>
+  <section id="faults" class="hidden"></section>
 </div>
 
 <nav class="bar">
   <button class="btn" data-go="home">🏠 מכולות</button>
-  <button class="btn pri" data-go="report">📄 מסמך בדיקה</button>
+  <button class="btn" data-go="faults" id="navFaults">🛠️ תקלות</button>
+  <button class="btn pri" data-go="report">📄 דוח</button>
 </nav>
 
 <input type="file" id="embFile" accept="image/*" class="hidden">
 <input type="file" id="jsonFile" accept="application/json,.json" class="hidden">
 <input type="file" id="importFile" accept="application/json,.json,text/plain,*/*" multiple class="hidden">
+
+<dialog id="closeDlg">
+  <form method="dialog" id="closeForm">
+    <h3 style="margin-top:0">✅ סגירת תקלה</h3>
+    <div class="sub" id="closeWhat"></div>
+    <div class="f"><label>שם הטכנאי</label><input name="tech" required autocomplete="off"></div>
+    <div class="f"><label>הסבר הטכנאי – מה נעשה כדי לתקן</label><textarea name="fix" rows="3" required minlength="3" placeholder="לדוגמה: הוחלף ספק כוח, נבדק – עובד"></textarea></div>
+    <div class="acts">
+      <button class="btn pri" value="save">סגור תקלה</button>
+      <button class="btn" value="cancel" formnovalidate>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="lock" id="lock">
+  <img id="lockEmb" alt="">
+  <h2>דוח בדיקות פלגה קלה 5252</h2>
+  <div class="sub">הזן קוד כניסה</div>
+  <input id="lockCode" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••">
+  <button class="btn pri" id="lockGo">כניסה</button>
+  <div class="sub" id="lockErr" style="color:#ff5c5c;min-height:18px"></div>
+</div>
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
@@ -365,6 +410,7 @@ S.containers.forEach(c => {
     }
   }
   if (c.corner && !c.links) { c.links = {}; (HUB_TARGETS[c.key] || []).forEach(k => { c.links[k] = !!c.link; }); }
+  delete c.link;   // old single switch, replaced by per-container links
   if (c.key === 'cleft') {
     if (c.name === 'מכולה שמאלית') c.name = '275';
     if (c.link === undefined) c.link = false;
@@ -403,7 +449,8 @@ const histKey = e => e.at + '|' + e.s;
 function pruneHist(h){ const cut = Date.now() - 365 * DAY; return h.filter(e => Date.parse(e.at) >= cut).sort((a, b) => a.at < b.at ? -1 : 1).slice(-60); }
 function unionHist(a, b){ const m = new Map(); [...(a || []), ...(b || [])].forEach(e => m.set(histKey(e), e)); return pruneHist([...m.values()]); }
 window.unionHist = unionHist;
-function addHist(i, prevStatus){
+function addHist(i, prevStatus, extra){
+  if (extra && extra.fix) { (i.hist || (i.hist = [])).push({ s: i.status, at: i.at, by: i.by, fix: extra.fix }); i.hist = pruneHist(i.hist); return; }
   const h = i.hist || (i.hist = []), last = h[h.length - 1], now = Date.now();
   const quick = last && last.by === i.by && now - Date.parse(last.at) < 10 * 60 * 1000 && last.s === prevStatus;
   if (!i.status) { if (quick) h.pop(); }                       // un-marked right away = mistake, forget it
@@ -431,13 +478,29 @@ const isRecurring = i => !!recurInfo(i);
 function recurHTML(i){
   const r = recurInfo(i); if (!r) return '';
   return `<div class="recur">🔁 <b>תקלה חוזרת</b> – ${r.count} תקלות בחודשיים האחרונים.<br>
-    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}</div>`;
+    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}
+    ${r.fixed.fix ? `<br>🔧 הטיפול הקודם: ${esc(r.fixed.fix)}` : ''}</div>`;
 }
 function histHTML(i){
   const h = (i.hist || []).slice().reverse();
-  if (h.length < 2) return '';
+  if (!h.length) return '';
   return `<details class="hist"><summary>היסטוריית בדיקות (${h.length})</summary><ul style="margin:4px 0;padding-inline-start:18px">
-    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}</li>`).join('')}</ul></details>`;
+    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}${e.fix ? `<br>🔧 ${esc(e.fix)}` : ''}</li>`).join('')}</ul></details>`;
+}
+/* last closure of a part that is OK now */
+function lastFix(i){ const e = (i.hist || []).slice(-1)[0]; return i.status === 'ok' && e && e.s === 'ok' && e.fix ? e : null; }
+function fixHTML(i){ const e = lastFix(i); return e ? `<div class="fixed">🔧 התקלה נסגרה ע"י <b>${esc(e.by)}</b> · ${fmt(e.at)}<br>${esc(e.fix)}</div>` : ''; }
+/* the current fault started at the first "bad" of the latest run of "bad" checks */
+function openSince(i){
+  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1); let start = null;
+  for (let k = h.length - 1; k >= 0 && h[k].s === 'bad'; k--) start = h[k];
+  return start ? start.at : i.at;
+}
+function faultCount(i){ let n = 0, prev = ''; (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1).forEach(e => { if (e.s === 'bad' && prev !== 'bad') n++; prev = e.s; }); return n; }
+const daysSince = iso => iso ? Math.floor((Date.now() - Date.parse(iso)) / DAY) : null;
+function updateFaultBadge(){
+  const n = S.containers.reduce((a, c) => a + c.items.filter(i => i.status === 'bad').length, 0);
+  const b = document.getElementById('navFaults'); if (b) b.innerHTML = `🛠️ תקלות${n ? `<span class="cnt">${n}</span>` : ''}`;
 }
 function allRecurring(){
   const out = [];
@@ -466,10 +529,10 @@ window.notifyRecurring = list => {
 };
 window.recurringIds = () => new Set(allRecurring().map(x => x.i.id));
 
-function stamp(c, items, prev){
+function stamp(c, items, prev, extra){
   const now = new Date().toISOString();
-  items.forEach((i, k) => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i);
-    addHist(i, prev ? prev[k] : undefined); });
+  items.forEach((i, k) => { i.by = i.status ? ((extra && extra.tech) || S.meta.inspector) : ''; i.at = i.status ? now : ''; touch(i);
+    addHist(i, prev ? prev[k] : undefined, extra); });
   c.lastBy = S.meta.inspector; c.lastAt = now;
   S.meta.lastBy = S.meta.inspector; S.meta.lastAt = now; S.meta.date = now.slice(0,10);
   save();
@@ -521,16 +584,12 @@ function containerSVG(features, opt){
 }
 const cornerOpt = c => c.corner ? { side: c.corner, mast: c.mast, label: c.name.length <= 4 ? esc(c.name) : '' } : undefined;
 
-/* default emblem placeholder (tap to replace with real unit emblem image) */
-const defaultEmblem = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c8fd6"/><stop offset="1" stop-color="#0d3f66"/></linearGradient></defs>
-  <path d="M50 6 L88 20 V50 C88 72 70 88 50 95 C30 88 12 72 12 50 V20 Z" fill="url(#eg)" stroke="#9fe3ff" stroke-width="3"/>
-  <path d="M55 18 L36 52 H50 L42 80 L66 42 H52 Z" fill="#ffd24a" opacity=".9"/>
-  <text x="50" y="62" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff" stroke="#0d3f66" stroke-width="1">52</text>
-</svg>`;
+
 
 /* =================== HOME =================== */
-const FLY_START = Date.now(), FLY_MS = 2000;
+const STALE_DAYS = 14;
+const isStale = c => { const d = daysSince(c.lastAt); return d === null || d > STALE_DAYS; };
+let FLY_START = Date.now(); const FLY_MS = 2000;
 function flyState(){
   const t = Date.now() - FLY_START;
   if (t > FLY_MS + 200) return { cls: '', emb: '', ring: '' };
@@ -540,19 +599,21 @@ function renderHome(){
   const fly = flyState();
   const el = document.getElementById('home');
   const tag = c => {
+    const d = daysSince(c.lastAt), stale = isStale(c);
+    const staleL = stale ? `<span class="stale-l">⚠️ ${d === null ? 'טרם נבדקה' : `לא נבדקה ${d} ימים`}</span>` : '';
     const s = stats(c), cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
     const rc = c.items.filter(isRecurring).length;
     const lbl = (rc ? '🔁 ' : '') + (s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`);
-    return `<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
+    return `${staleL}<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
   };
   const ringList = S.containers.map((c, i) => ({ c, i })).filter(x => !x.c.corner), n = ringList.length;
   const ring = ringList.map(({ c, i }, k) => {
     const a = (k / n) * Math.PI * 2 - Math.PI / 2, r = 36;
     const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
-    return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
+    return `<button class="ctr${isStale(c) ? ' stale' : ''}" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
   }).join('');
   const corners = S.containers.map((c, i) => c.corner ?
-    `<button class="ctr corner ${c.corner}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
+    `<button class="ctr corner ${c.corner}${isStale(c) ? ' stale' : ''}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
   el.innerHTML = `<div class="field"><svg class="cables"></svg><div class="stage">${ring}
       <div class="center ${fly.cls}" style="${fly.ring}">
         <div class="emb ${fly.cls}" id="emb" title="הקש להחלפת סמל" style="${fly.emb}"><img src="${S.meta.emblem || EMB_UNIT}" alt="סמל יחידה"></div>
@@ -712,7 +773,7 @@ function itemHTML(i){
       <button class="b ${i.status==='bad'?'on':''}" data-st="bad" data-i="${i.id}">✖ לא תקין</button></div>
     <div class="f ${i.status==='bad'||i.note?'':'hidden'}" data-notebox="${i.id}"><label>הערה / תיאור תקלה</label>
       <input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה"></div>
-    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${histHTML(i)}</div>
+    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${fixHTML(i)}${histHTML(i)}</div>
   </div>`;
 }
 
@@ -769,9 +830,9 @@ function renderReport(){
     return `<h3 style="margin:16px 0 6px">מכולת ${esc(c.name)} <span class="sub">(${s.ok} תקין · ${s.bad} לא תקין · ${s.t - s.done} לא נבדק)</span></h3>
       <div class="stamp" style="margin:0 0 6px">בודק אחרון: ${c.lastBy ? `<b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : '—'}</div>
       ${c.corner ? `<div class="stamp" style="margin:0 0 6px">📡 סרגון IP-20: <b>${c.mast === 'rf' ? 'RF – תורן מורם' : 'ניוח – תורן למטה'}</b> · קישור ל: <b>${linkedNames(c).join(', ') || 'אין'}</b></div>` : ''}
-      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th></tr></thead><tbody>
+      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th><th>סגירת תקלה</th></tr></thead><tbody>
       ${c.items.map(i => `<tr><td>${esc(i.group)}</td><td>${esc(i.name)}</td><td class="sn">${i.hasSN ? esc(i.sn) || '—' : ''}</td>
-        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
+        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td><td>${lastFix(i) ? '🔧 ' + esc(lastFix(i).fix) : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
   }).join('');
   document.getElementById('report').innerHTML = `
@@ -808,14 +869,64 @@ function renderReport(){
     </div>`;
 }
 
+/* =================== FAULTS SCREEN =================== */
+function renderFaults(){
+  const all = [];
+  S.containers.forEach((c, ci) => c.items.forEach(i => all.push({ c, ci, i })));
+  const open = all.filter(x => x.i.status === 'bad').map(x => ({ ...x, since: openSince(x.i) })).sort((a, b) => (a.since || '') < (b.since || '') ? -1 : 1);
+  const top = all.map(x => ({ ...x, n: faultCount(x.i) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+  const max = top.length ? top[0].n : 1;
+  const closed = [];
+  all.forEach(x => (x.i.hist || []).forEach(e => { if (e.fix) closed.push({ ...x, e }); }));
+  closed.sort((a, b) => a.e.at < b.e.at ? 1 : -1);
+  const stale = S.containers.map((c, ci) => ({ c, ci, d: daysSince(c.lastAt) })).filter(x => isStale(x.c));
+  document.getElementById('faults').innerHTML = `
+    <div class="panel">
+      <h2>🛠️ תקלות פתוחות (${open.length})</h2>
+      <div class="sub">מהישנה לחדשה · הקש לפתיחת הרכיב ולסגירה עם הסבר הטכנאי</div>
+      ${open.length ? open.map(x => { const d = daysSince(x.since), r = recurInfo(x.i);
+        return `<button class="fcard open${r ? ' recurring' : ''}" data-recur="${x.ci}|${x.i.id}">
+          <span class="days">${d === null ? '' : d === 0 ? 'היום' : `${d} ימים`}</span>
+          <div class="t">${r ? '🔁 ' : '❌ '}${esc(x.i.name)}</div>
+          <div class="m">מכולת ${esc(x.c.name)} · ${esc(x.i.group)}${x.i.sn ? ` · S/N ${esc(x.i.sn)}` : ''}</div>
+          <div class="m">נפתחה ${fmt(x.since)}${x.i.by ? ` · ${esc(x.i.by)}` : ''}${x.i.note ? ` · ${esc(x.i.note)}` : ''}</div>
+          ${r ? `<div class="m" style="color:#ffb347">תקלה חוזרת – ${r.count} בחודשיים</div>` : ''}</button>`; }).join('')
+        : '<p class="sub">✅ אין תקלות פתוחות</p>'}
+    </div>
+    <div class="panel">
+      <h2>📈 רכיבים שמתקלקלים הכי הרבה</h2>
+      <div class="sub">לפי היסטוריית הבדיקות של השנה האחרונה</div>
+      ${top.length ? top.map(x => `<button class="barrow" data-recur="${x.ci}|${x.i.id}">
+          <span class="lbl">${esc(x.i.name)}<br><span class="sub">${esc(x.c.name)}</span></span>
+          <span class="trk"><i style="width:${x.n / max * 100}%"></i></span><span class="n">${x.n}</span></button>`).join('')
+        : '<p class="sub">עוד אין היסטוריית תקלות</p>'}
+    </div>
+    <div class="panel">
+      <h2>🔧 תקלות שנסגרו לאחרונה</h2>
+      ${closed.length ? closed.slice(0, 15).map(x => `<button class="fcard" data-recur="${x.ci}|${x.i.id}">
+          <div class="t">✅ ${esc(x.i.name)} <span class="sub">· מכולת ${esc(x.c.name)}</span></div>
+          <div class="m">${fmt(x.e.at)} · ${esc(x.e.by || '')}</div>
+          <div class="m" style="color:var(--txt)">🔧 ${esc(x.e.fix)}</div></button>`).join('')
+        : '<p class="sub">עוד לא נסגרו תקלות עם הסבר</p>'}
+    </div>
+    <div class="panel">
+      <h2>⚠️ מכולות שלא נבדקו מעל ${STALE_DAYS} יום (${stale.length})</h2>
+      ${stale.length ? stale.map(x => `<button class="fcard open" data-open="${x.ci}"><div class="t">${esc(x.c.name)}</div>
+          <div class="m">${x.d === null ? 'טרם נבדקה' : `בדיקה אחרונה לפני ${x.d} ימים · ${fmtD(x.c.lastAt)}`}</div></button>`).join('')
+        : '<p class="sub">✅ כל המכולות נבדקו בשבועיים האחרונים</p>'}
+    </div>`;
+}
+
 /* =================== navigation =================== */
 function show(view){
-  ['home','detail','report'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
+  ['home','detail','report','faults'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
   document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
-  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : 'פלגה קלה 5252';
+  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : 'פלגה קלה 5252';
   if (view === 'home') renderHome();
   if (view === 'detail') renderDetail();
   if (view === 'report') renderReport();
+  if (view === 'faults') renderFaults();
+  updateFaultBadge();
   scrollTo(0, 0);
 }
 const find = iid => S.containers[cur].items.find(i => i.id === iid);
@@ -861,7 +972,12 @@ document.addEventListener('click', e => {
   }
   if (t.dataset.st) {
     if (!needInspector()) return;
-    const i = find(t.dataset.i), before = i.status; i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
+    const i = find(t.dataset.i), before = i.status;
+    if (before === 'bad' && t.dataset.st === 'ok') return openClose(i);
+    if (before === 'bad' && t.dataset.st === 'bad') {
+      const last = (i.hist || []).slice(-1)[0];
+      if (!last || Date.now() - Date.parse(last.at) > 10 * 60 * 1000) { toast('🔒 תקלה פתוחה נסגרת רק דרך <b>תקין</b> עם הסבר הטכנאי'); return; }
+    } i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
     card_stamp(i);
     const card = t.closest('.item'); card.className = 'item ' + (i.status || '') + (isRecurring(i) ? ' recurring' : '');
     const r = recurInfo(i);
@@ -872,13 +988,17 @@ document.addEventListener('click', e => {
     card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b.dataset.st === i.status));
     card.querySelector('[data-notebox]').classList.toggle('hidden', !(i.status === 'bad' || i.note));
     if (i.status === 'bad') card.querySelector('[data-note]').focus();
-    refreshSummary(); return;
+    refreshSummary(); updateFaultBadge(); return;
   }
-  if (t.dataset.allok) { if (!needInspector()) return; const its = S.containers[cur].items.filter(i => i.group === t.dataset.allok); const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); return keepScroll(renderDetail); }
+  if (t.dataset.allok) { if (!needInspector()) return;
+    const grp = S.containers[cur].items.filter(i => i.group === t.dataset.allok), its = grp.filter(i => i.status !== 'bad'), open = grp.length - its.length;
+    const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); keepScroll(renderDetail);
+    if (open) toast(`⚠️ ${open} תקלות פתוחות בקבוצה לא סומנו – סוגרים כל אחת עם הסבר הטכנאי`);
+    return; }
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
   if (t.id === 'addItem') return openDlg(null);
-  if (t.id === 'resetC') { if (confirm('לאפס את כל הסטטוסים וההערות במכולה זו? (מספרים סידוריים יישמרו)')) { S.containers[cur].items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
+  if (t.id === 'resetC') { if (confirm('לאפס את הסטטוסים וההערות במכולה זו?\nמספרים סידוריים יישמרו, ותקלות פתוחות יישארו פתוחות עד סגירה עם הסבר.')) { S.containers[cur].items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
   if (t.id === 'doPrint') return print();
   if (t.id === 'doCsv') return exportCsv();
   if (t.id === 'doBackup') return download(`גיבוי_בדיקות_5252_${S.meta.date}.json`, JSON.stringify(S, null, 1), 'application/json');
@@ -895,7 +1015,7 @@ document.addEventListener('click', e => {
     return window.SYNC.connect(v);
   }
   if (t.id === 'doLeave') { if (confirm('להתנתק מהצוות? הנתונים יישארו בפלאפון אבל לא יסתנכרנו.')) window.SYNC && window.SYNC.disconnect(); return; }
-  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? כל הסטטוסים וההערות יאופסו. רשימת הרכיבים ומספרים סידוריים יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
+  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? הסטטוסים וההערות יאופסו.\nרשימת הרכיבים, מספרים סידוריים ותקלות פתוחות יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
 });
 
 document.addEventListener('input', e => {
@@ -909,10 +1029,30 @@ document.addEventListener('input', e => {
 
 function card_stamp(i){
   const el = document.querySelector(`[data-stamp="${i.id}"]`);
-  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + histHTML(i);
+  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + fixHTML(i) + histHTML(i);
   const c = S.containers[cur], l = document.getElementById('cLast');
   if (l) l.innerHTML = `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}`;
 }
+/* ---- closing a fault: technician + explanation are required ---- */
+let closing = null;
+function openClose(i){
+  closing = i;
+  const f = document.getElementById('closeForm');
+  f.tech.value = S.meta.inspector || ''; f.fix.value = '';
+  document.getElementById('closeWhat').textContent = `${i.name} – מכולת ${S.containers[cur].name} · פתוחה מ-${fmtD(openSince(i))}`;
+  document.getElementById('closeDlg').showModal();
+}
+document.getElementById('closeDlg').addEventListener('close', () => {
+  const dlg = document.getElementById('closeDlg'), f = document.getElementById('closeForm');
+  const i = closing; closing = null;
+  if (!i || dlg.returnValue !== 'save') return;
+  const tech = f.tech.value.trim(), fix = f.fix.value.trim();
+  if (!tech || !fix) return;
+  if (!S.meta.inspector) S.meta.inspector = tech;
+  i.status = 'ok'; stamp(S.containers[cur], [i], ['bad'], { tech, fix });
+  keepScroll(renderDetail); updateFaultBadge();
+  toast(`✅ <b>התקלה נסגרה</b><br>${esc(i.name)} · ${esc(tech)}`);
+});
 function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
 
 /* =================== live sync UI (Firebase) =================== */
@@ -932,8 +1072,9 @@ let pendingRender = false;
 const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
 function rerender(){
   if (typing()) { pendingRender = true; return; }
-  const v = ['home','detail','report'].find(v => !document.getElementById(v).classList.contains('hidden'));
-  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : renderReport());
+  const v = ['home','detail','report','faults'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : renderReport());
+  updateFaultBadge();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
 document.getElementById('addDlg').addEventListener('close', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
@@ -1073,9 +1214,9 @@ function download(name, content, type){
 function exportCsv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['דוח בדיקות פלגה קלה 5252'], ['בודק אחרון', S.meta.lastBy || S.meta.inspector], ['מועד בדיקה אחרונה', fmt(S.meta.lastAt)], [],
-    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת']];
+    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת','הסבר סגירת תקלה']];
   S.containers.forEach(c => c.items.forEach(i => lines.push([c.name, i.group, i.name, i.hasSN ? i.sn : '',
-    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : ''])));
+    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : '', lastFix(i) ? lastFix(i).fix : ''])));
   download(`דוח_בדיקות_5252_${S.meta.date}.csv`, '﻿' + lines.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -1098,6 +1239,29 @@ document.addEventListener('click', async e => {
   installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderHome();
 });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* =================== lock screen =================== */
+/* entry code = tomorrow's date as DDMMYYYY (on 03.12.2026 the code is 04122026); asked again every time the app is opened */
+function entryCode(){ const d = new Date(); d.setDate(d.getDate() + 1);
+  return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + d.getFullYear(); }
+const lockEl = document.getElementById('lock');
+document.getElementById('lockEmb').src = EMB_UNIT;
+function tryUnlock(){
+  const inp = document.getElementById('lockCode');
+  if (inp.value.trim() === entryCode()) {
+    sessionStorage.setItem('ctr5252_unlocked', entryCode());
+    lockEl.classList.add('hidden'); FLY_START = Date.now();
+    document.querySelectorAll('.side-emb').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
+    if (!document.getElementById('home').classList.contains('hidden')) renderHome();
+  } else {
+    document.getElementById('lockErr').textContent = 'קוד שגוי';
+    lockEl.classList.remove('shake'); void lockEl.offsetWidth; lockEl.classList.add('shake'); inp.select();
+  }
+}
+document.getElementById('lockGo').addEventListener('click', tryUnlock);
+document.getElementById('lockCode').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+if (sessionStorage.getItem('ctr5252_unlocked') === entryCode()) lockEl.classList.add('hidden');
+else setTimeout(() => document.getElementById('lockCode').focus(), 300);
 
 syncStatus(localStorage.getItem(TEAM_KEY) ? 'connecting' : 'off');
 show('home');
