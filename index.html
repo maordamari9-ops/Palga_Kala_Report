@@ -128,6 +128,13 @@
   .row{display:flex;align-items:center;gap:8px}
   .item .name{flex:1;font-weight:600;font-size:15px}
   .ico{background:none;border:0;color:var(--mut);font-size:16px;padding:2px 4px}
+  /* voice */
+  .mic{font-size:18px;padding:2px 6px;border-radius:50%}
+  .mic.big{background:rgba(53,182,255,.15);border:1px solid var(--line)}
+  .mic.on{background:#ff4d4f;color:#fff;animation:micPulse 1s infinite}
+  @keyframes micPulse{50%{box-shadow:0 0 0 8px rgba(255,77,79,.25)}}
+  .note-row{display:flex;gap:6px;align-items:center} .note-row input,.note-row textarea{flex:1}
+  .no-voice .mic{display:none}
   .sw{display:flex;gap:6px;margin-top:8px}
   .sw button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#0a1c2e;font-size:14px;font-weight:600}
   .sw .o.on{background:var(--ok);border-color:var(--ok);color:#03200f}
@@ -260,7 +267,7 @@
     <h3 style="margin-top:0">✅ סגירת תקלה</h3>
     <div class="sub" id="closeWhat"></div>
     <div class="f"><label>שם הטכנאי</label><input name="tech" required autocomplete="off"></div>
-    <div class="f"><label>הסבר הטכנאי – מה נעשה כדי לתקן</label><textarea name="fix" rows="3" required minlength="3" placeholder="לדוגמה: הוחלף ספק כוח, נבדק – עובד"></textarea></div>
+    <div class="f"><label>הסבר הטכנאי – מה נעשה כדי לתקן</label><div class="note-row"><textarea name="fix" rows="3" required minlength="3" placeholder="לדוגמה: הוחלף ספק כוח, נבדק – עובד"></textarea><button type="button" class="ico mic" data-dictatefix="1" title="הקלטת הסבר" aria-label="הקלטת הסבר">🎤</button></div></div>
     <div class="acts">
       <button class="btn pri" value="save">סגור תקלה</button>
       <button class="btn" value="cancel" formnovalidate>ביטול</button>
@@ -786,13 +793,14 @@ function planMivtzaim(c){
 function itemHTML(i){
   return `<div class="item ${i.status||''}${isRecurring(i) ? ' recurring' : ''}" data-id="${i.id}">
     <div class="row"><span class="name">${esc(i.name)}</span>
+      <button class="ico mic big" data-voice="${i.id}" title="סימון בקול: אמור תקין או לא תקין ואת התקלה" aria-label="סימון בקול">🎤</button>
       <button class="ico" data-edit="${i.id}" title="עריכה">✏️</button>
       <button class="ico" data-del="${i.id}" title="מחיקה">🗑️</button></div>
     ${i.hasSN ? `<div class="f"><label>S/N</label><input class="sn" data-sn="${i.id}" value="${esc(i.sn)}" placeholder="מספר סידורי" autocomplete="off"></div>` : ''}
     <div class="sw"><button class="o ${i.status==='ok'?'on':''}" data-st="ok" data-i="${i.id}">✔ תקין</button>
       <button class="b ${i.status==='bad'?'on':''}" data-st="bad" data-i="${i.id}">✖ לא תקין</button></div>
     <div class="f ${i.status==='bad'||i.note?'':'hidden'}" data-notebox="${i.id}"><label>הערה / תיאור תקלה</label>
-      <input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה"></div>
+      <div class="note-row"><input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה – או הקלט 🎤"><button class="ico mic" data-dictate="${i.id}" title="הקלטת תיאור התקלה" aria-label="הקלטת תיאור התקלה">🎤</button></div></div>
     <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${fixHTML(i)}${histHTML(i)}</div>
   </div>`;
 }
@@ -1035,6 +1043,11 @@ document.addEventListener('click', e => {
     if (g) { g.scrollIntoView({block:'start'}); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); }
     return;
   }
+  if (t.dataset.voice) return voiceMark(t, find(t.dataset.voice));
+  if (t.dataset.dictate) {
+    const i = find(t.dataset.dictate), inp = document.querySelector(`[data-note="${i.id}"]`);
+    return listen(t, text => { inp.value = (inp.value ? inp.value + ' ' : '') + text; inp.dispatchEvent(new Event('input', { bubbles: true })); });
+  }
   if (t.dataset.st) {
     if (!needInspector()) return;
     const i = find(t.dataset.i), before = i.status;
@@ -1118,6 +1131,57 @@ document.getElementById('closeDlg').addEventListener('close', () => {
   keepScroll(renderDetail); updateFaultBadge();
   toast(`✅ <b>התקלה נסגרה</b><br>${esc(i.name)} · ${esc(tech)}`);
 });
+/* =================== voice (speech-to-text, Hebrew) ===================
+   Uses the phone's built-in speech recognition (Chrome on Android, Safari on iPhone).
+   Say "תקין" or "לא תקין" and then describe the fault, e.g. "לא תקין המסך לא נדלק". */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) document.documentElement.classList.add('no-voice');
+let rec = null;
+function listen(btn, onText){
+  if (!SR) { toast('🎤 הדפדפן הזה לא תומך בזיהוי דיבור. נסה Chrome באנדרואיד או Safari באייפון.'); return; }
+  if (rec) { rec.abort(); rec = null; document.querySelectorAll('.mic.on').forEach(b => b.classList.remove('on')); return; }
+  rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = false; rec.maxAlternatives = 1;
+  btn.classList.add('on'); toast('🎤 מקשיב… דבר עכשיו');
+  rec.onresult = e => { const text = e.results[0][0].transcript.trim(); if (text) onText(text); };
+  rec.onerror = e => toast(e.error === 'not-allowed' ? '🎤 אין הרשאה למיקרופון – אשר בהגדרות הדפדפן' :
+    e.error === 'network' ? '🎤 זיהוי דיבור דורש חיבור לאינטרנט' : e.error === 'no-speech' ? '🎤 לא נשמע דיבור, נסה שוב' : '🎤 שגיאה בזיהוי: ' + e.error);
+  rec.onend = () => { btn.classList.remove('on'); rec = null; };
+  try { rec.start(); } catch { btn.classList.remove('on'); rec = null; }
+}
+/* "לא תקין …" / "תקול …" / "שבור …" -> faulty + the rest becomes the note; "תקין …" / "עובד …" -> OK */
+function parseVoice(text){
+  const t = text.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+  const bad = t.match(/^(לא תקינה?|לא תקין|לא עובדת?|תקולה?|שבורה?|תקלה)\s*(.*)$/);
+  if (bad) return { status: 'bad', rest: /^לא תקי/.test(bad[1]) ? bad[2].trim() : t };   // "שבורה הידית" keeps the whole sentence
+  const ok = t.match(/^(תקינה?|עובדת?|בסדר|תקין)\s*(.*)$/);
+  if (ok) return { status: 'ok', rest: ok[2].trim() };
+  return { status: null, rest: t };
+}
+function voiceMark(btn, i){
+  if (!needInspector()) return;
+  listen(btn, text => {
+    const v = parseVoice(text), card = document.querySelector(`.item[data-id="${i.id}"]`);
+    if (!v.status) { toast(`🎤 נשמע: "${esc(text)}"<br>לא זוהה "תקין" או "לא תקין" – נסה שוב`); return; }
+    if (v.status === 'bad') {
+      if (i.status !== 'bad') card.querySelector('.sw [data-st="bad"]').click();
+      if (v.rest) { const inp = document.querySelector(`[data-note="${i.id}"]`); inp.value = (i.note ? i.note + ' ' : '') + v.rest; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.blur(); }
+      toast(`🎤 סומן <b>לא תקין</b>${v.rest ? `<br>${esc(v.rest)}` : ''}`);
+    } else if (i.status === 'bad') {
+      openClose(i);                                   // closing a fault still needs the technician's explanation
+      if (v.rest) document.getElementById('closeForm').fix.value = v.rest;
+    } else {
+      if (i.status !== 'ok') card.querySelector('.sw [data-st="ok"]').click();
+      toast('🎤 סומן <b>תקין</b>');
+    }
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dictatefix]'); if (!b) return;
+  const ta = document.getElementById('closeForm').fix;
+  listen(b, text => { ta.value = (ta.value ? ta.value + ' ' : '') + text; });
+});
+window.parseVoice = parseVoice;
+
 function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
 
 /* =================== live sync UI (Firebase) =================== */
