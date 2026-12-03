@@ -173,7 +173,22 @@
   /* ---------- bottom bar ---------- */
   nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(4,12,22,.94);border-top:1px solid var(--line)}
-  nav.bar .btn{flex:1;max-width:200px;padding:8px 4px;font-size:13px;white-space:nowrap}
+  nav.bar .btn{flex:1;max-width:200px;padding:8px 2px;font-size:12.5px;white-space:nowrap}
+  nav.bar{gap:5px;padding-left:8px;padding-right:8px}
+  /* search & reports */
+  .sform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .sform .full{grid-column:1/-1}
+  .sform select,.sform input{width:100%}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chips button{border:1px solid var(--line);background:#0a1c2e;border-radius:16px;padding:5px 11px;font-size:13px}
+  .chips button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
+  .ep{border:1px solid var(--line);border-radius:12px;padding:9px;margin-top:8px;background:rgba(4,16,28,.7);display:block;width:100%;text-align:right}
+  .ep.open{border-color:rgba(255,77,79,.7)} .ep.closed{border-color:rgba(46,204,113,.45)}
+  .ep .t{font-weight:700} .ep .m{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45} .ep .fx{font-size:13px;margin-top:4px}
+  .ssum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+  .ssum div{border:1px solid var(--line);border-radius:10px;padding:6px 2px} .ssum b{display:block;font-size:20px}
+  mark{background:rgba(255,210,74,.35);color:inherit;border-radius:3px;padding:0 1px}
+  .print-only{display:none}
   /* commander dashboard: status = color + icon + label, never color alone */
   .kpi{display:flex;align-items:center;gap:14px}
   .kpi .big{font-size:54px;font-weight:800;line-height:1}
@@ -229,6 +244,9 @@
 
   @media print{
     #bin,nav.bar,header.top,.noprint{display:none!important}
+    .print-only{display:block!important}
+    .ep{border:1px solid #999!important;background:#fff!important;break-inside:avoid} .ep .m{color:#333!important}
+    .ssum div{border-color:#999} mark{background:#ffe58a}
     body,html{background:#fff;color:#000}
     .app{padding:0}
     .panel{background:#fff;border:0;max-width:none}
@@ -257,12 +275,14 @@
   <section id="report" class="hidden"></section>
   <section id="faults" class="hidden"></section>
   <section id="dash" class="hidden"></section>
+  <section id="search" class="hidden"></section>
 </div>
 
 <nav class="bar">
   <button class="btn" data-go="home">🏠 מכולות</button>
-  <button class="btn" data-go="dash">📊 לוח מפקד</button>
+  <button class="btn" data-go="dash">📊 לוח</button>
   <button class="btn" data-go="faults" id="navFaults">🛠️ תקלות</button>
+  <button class="btn" data-go="search">🔍 חיפוש</button>
   <button class="btn pri" data-go="report">📄 דוח</button>
 </nav>
 
@@ -917,6 +937,173 @@ function renderReport(){
     </div>`;
 }
 
+/* =================== SEARCH & REPORTS (up to one year back) =================== */
+const SRCH = { q: '', c: 'all', days: 365, from: '', to: '', mode: 'faults' };
+const CHIPS = ['מחשב', 'מסך', 'טלוויזיה', 'מתג', 'מזגן', 'חשמל', 'סיב', 'סרגון', 'דלת', 'שולחן'];
+const isoDay = d => d.toISOString().slice(0, 10);
+function srchRange(){
+  const now = new Date(), yearAgo = new Date(Date.now() - 365 * DAY);
+  if (SRCH.days === 'custom') {
+    let from = SRCH.from ? new Date(SRCH.from + 'T00:00:00') : yearAgo, to = SRCH.to ? new Date(SRCH.to + 'T23:59:59') : now;
+    if (from < yearAgo) from = yearAgo;
+    return { from, to };
+  }
+  return { from: new Date(Date.now() - SRCH.days * DAY), to: now };
+}
+const lc = t => String(t || '').toLowerCase();
+const words = () => lc(SRCH.q).split(/\s+/).filter(Boolean);
+const matches = (hay, ws) => { const h = lc(hay); return ws.every(w => h.includes(w)); };
+function hi(text){
+  let out = esc(text); const ws = words(); if (!ws.length) return out;
+  ws.forEach(w => { const re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); out = out.replace(re, '<mark>$1</mark>'); });
+  return out;
+}
+/* fault episodes from a part's history: opened (first "bad") -> closed (next "ok", with the technician's explanation) */
+function episodes(i){
+  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1), out = []; let ep = null;
+  h.forEach(e => {
+    if (e.s === 'bad' && !ep) ep = { start: e.at, by: e.by };
+    else if (e.s === 'ok' && ep) { ep.end = e.at; ep.tech = e.by; ep.fix = e.fix || ''; out.push(ep); ep = null; }
+  });
+  if (ep) { ep.open = true; ep.note = i.note || ''; out.push(ep); }
+  return out;
+}
+function searchResults(){
+  const { from, to } = srchRange(), ws = words(), res = [];
+  S.containers.forEach((c, ci) => {
+    if (SRCH.c !== 'all' && c.key !== SRCH.c) return;
+    c.items.forEach(i => {
+      const base = [c.name, i.group, i.name, i.sn].join(' ');
+      if (SRCH.mode === 'faults') episodes(i).forEach(ep => {
+        const t = new Date(ep.start);
+        if (t < from || t > to) return;
+        if (!matches([base, ep.by, ep.tech, ep.fix, ep.note].join(' '), ws)) return;
+        res.push({ kind: 'ep', c, ci, i, ep, at: ep.start });
+      });
+      else if (SRCH.mode === 'events') (i.hist || []).forEach(e => {
+        const t = new Date(e.at);
+        if (t < from || t > to) return;
+        if (!matches([base, e.by, e.fix, e.s === 'bad' ? 'לא תקין ' + (i.note || '') : 'תקין'].join(' '), ws)) return;
+        res.push({ kind: 'ev', c, ci, i, e, at: e.at });
+      });
+      else if (matches([base, i.note, i.by].join(' '), ws)) res.push({ kind: 'part', c, ci, i, at: i.at || '' });
+    });
+  });
+  return res.sort((a, b) => a.at < b.at ? 1 : -1);
+}
+function srchFilterText(){
+  const { from, to } = srchRange();
+  const cn = SRCH.c === 'all' ? 'כל המכולות' : 'מכולת ' + ((S.containers.find(c => c.key === SRCH.c) || {}).name || '');
+  const mode = { faults: 'תקלות', events: 'כל הבדיקות', parts: 'רכיבים (מצב נוכחי)' }[SRCH.mode];
+  return `${mode} · ${cn}${SRCH.q ? ` · חיפוש: "${SRCH.q}"` : ''} · מ-${fmtD(from.toISOString())} עד ${fmtD(to.toISOString())}`;
+}
+function renderSearch(){
+  const yearAgo = isoDay(new Date(Date.now() - 365 * DAY)), today = isoDay(new Date());
+  document.getElementById('search').innerHTML = `
+    <div class="panel noprint">
+      <h2>🔍 חיפוש והפקת דוחות</h2>
+      <div class="sub">חיפוש חופשי בשם רכיב, מכולה, S/N, תיאור תקלה, הסבר טכנאי או שם בודק – עד שנה אחורה</div>
+      <div class="sform">
+        <input class="full" id="sQ" placeholder="🔍 לדוגמה: מחשב, מסך גלקסיה, FOC123, נורה…" value="${esc(SRCH.q)}" autocomplete="off">
+        <select id="sC"><option value="all">כל המכולות</option>${S.containers.map(c => `<option value="${c.key}" ${SRCH.c === c.key ? 'selected' : ''}>מכולת ${esc(c.name)}</option>`).join('')}</select>
+        <select id="sD">${[[30, 'חודש אחרון'], [90, '3 חודשים'], [180, 'חצי שנה'], [365, 'שנה אחרונה'], ['custom', 'טווח תאריכים…']].map(([v, l]) => `<option value="${v}" ${String(SRCH.days) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${SRCH.days === 'custom' ? `<input type="date" id="sFrom" min="${yearAgo}" max="${today}" value="${SRCH.from}"><input type="date" id="sTo" min="${yearAgo}" max="${today}" value="${SRCH.to}">` : ''}
+        <select id="sM" class="full">${[['faults', 'תקלות – נפתחה / נסגרה / הסבר טכנאי'], ['events', 'כל הבדיקות (תקין ולא תקין)'], ['parts', 'רכיבים – מצב נוכחי ו-S/N']].map(([v, l]) => `<option value="${v}" ${SRCH.mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      </div>
+      <div class="chips">${CHIPS.map(w => `<button data-chip="${w}" class="${lc(SRCH.q) === w ? 'on' : ''}">${w}</button>`).join('')}</div>
+    </div>
+    <div id="sRes"></div>`;
+  renderSearchResults();
+}
+function renderSearchResults(){
+  const res = searchResults(), box = document.getElementById('sRes'); if (!box) return;
+  const eps = res.filter(r => r.kind === 'ep'), open = eps.filter(r => r.ep.open).length;
+  const parts = new Set(res.map(r => r.i.id)).size;
+  const dur = eps.filter(r => r.ep.end).map(r => (Date.parse(r.ep.end) - Date.parse(r.ep.start)) / DAY);
+  const avg = dur.length ? (dur.reduce((a, b) => a + b, 0) / dur.length) : null;
+  const card = r => {
+    if (r.kind === 'ep') { const ep = r.ep, days = Math.max(0, Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY));
+      return `<button class="ep ${ep.open ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${ep.open ? '❌' : '✅'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}</div>
+        <div class="m">נפתחה ${fmt(ep.start)}${ep.by ? ` · ${hi(ep.by)}` : ''}${ep.open ? ` · <b style="color:#ff5c5c">פתוחה ${days} ימים</b>` : ` · נסגרה ${fmt(ep.end)} (${days} ימים)`}</div>
+        ${ep.open && ep.note ? `<div class="fx">📝 ${hi(ep.note)}</div>` : ''}
+        ${ep.fix ? `<div class="fx">🔧 ${hi(ep.tech || '')}: ${hi(ep.fix)}</div>` : ''}</button>`; }
+    if (r.kind === 'ev') return `<button class="ep ${r.e.s === 'bad' ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${r.e.s === 'bad' ? '❌ לא תקין' : '✅ תקין'} – ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${fmt(r.e.at)}${r.e.by ? ` · ${hi(r.e.by)}` : ''}</div>${r.e.fix ? `<div class="fx">🔧 ${hi(r.e.fix)}</div>` : ''}</button>`;
+    return `<button class="ep ${r.i.status === 'bad' ? 'open' : r.i.status === 'ok' ? 'closed' : ''}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}${r.i.by ? ` · נבדק ע"י ${hi(r.i.by)} ${fmtD(r.i.at)}` : ''}</div>
+        ${r.i.note ? `<div class="fx">📝 ${hi(r.i.note)}</div>` : ''}</button>`;
+  };
+  box.innerHTML = `
+    <div class="panel">
+      <div class="print-only"><div class="rep-head"><img src="${EMB_UNIT}" alt=""><h2>דוח תקלות – פלגה קלה 5252</h2><img src="${EMB_TIKSHUV}" alt=""></div>
+        <p>הופק: ${fmt(new Date().toISOString())}${S.meta.inspector ? ` · ע"י ${esc(S.meta.inspector)}` : ''}</p></div>
+      <div class="sub">${esc(srchFilterText())}</div>
+      <div class="ssum">
+        <div><b>${res.length}</b>${SRCH.mode === 'faults' ? 'תקלות' : SRCH.mode === 'events' ? 'בדיקות' : 'רכיבים'}</div>
+        <div><b>${parts}</b>רכיבים</div>
+        <div><b style="color:#ff5c5c">${SRCH.mode === 'faults' ? open : res.filter(r => (r.e ? r.e.s : r.i.status) === 'bad').length}</b>${SRCH.mode === 'faults' ? 'פתוחות' : 'לא תקין'}</div>
+        <div><b>${avg === null ? '—' : avg.toFixed(1)}</b>ימי טיפול (ממוצע)</div>
+      </div>
+      <div class="acts noprint">
+        <button class="btn pri" id="sPrint">🖨️ הפק דוח / PDF</button>
+        <button class="btn" id="sCsv">📊 אקסל</button>
+        <button class="btn" id="sWa">💬 וואטסאפ</button>
+      </div>
+      ${res.length ? res.slice(0, 300).map(card).join('') + (res.length > 300 ? `<p class="sub">מוצגות 300 תוצאות ראשונות מתוך ${res.length} – הדוח באקסל כולל את כולן</p>` : '')
+        : '<p class="sub" style="margin-top:12px">לא נמצאו תוצאות. נסה מילה אחרת, מכולה אחרת או טווח ארוך יותר.</p>'}
+    </div>`;
+}
+function searchCsv(){
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, res = searchResults();
+  const head = [['דוח חיפוש – פלגה קלה 5252'], [srchFilterText()], ['הופק', fmt(new Date().toISOString())], []];
+  const rows = SRCH.mode === 'faults'
+    ? [['מכולה','מיקום','רכיב','S/N','נפתחה','נפתחה ע"י','סטטוס','נסגרה','טכנאי','הסבר סגירה','ימי טיפול','תיאור תקלה'],
+       ...res.map(r => { const ep = r.ep; return [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(ep.start), ep.by, ep.open ? 'פתוחה' : 'נסגרה', fmt(ep.end), ep.tech, ep.fix,
+         Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY), ep.note]; })]
+    : SRCH.mode === 'events'
+    ? [['מכולה','מיקום','רכיב','S/N','מועד','מצב','בודק','הסבר טכנאי'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(r.e.at), r.e.s === 'bad' ? 'לא תקין' : 'תקין', r.e.by, r.e.fix])]
+    : [['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, stName(r.i.status), r.i.note, r.i.by, fmt(r.i.at)])];
+  download(`דוח_חיפוש_5252_${isoDay(new Date())}.csv`, '﻿' + [...head, ...rows].map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+async function searchShare(){
+  const res = searchResults(), L = ['🔍 דוח חיפוש – פלגה קלה 5252', srchFilterText(), `סה"כ: ${res.length}`, ''];
+  res.slice(0, 40).forEach(r => {
+    if (r.kind === 'ep') L.push(`${r.ep.open ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.ep.start)}${r.ep.open ? ' (פתוחה)' : ` → ${fmtD(r.ep.end)}${r.ep.fix ? ': ' + r.ep.fix : ''}`}`);
+    else if (r.kind === 'ev') L.push(`${r.e.s === 'bad' ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.e.at)} ${r.e.by || ''}`);
+    else L.push(`${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${r.c.name} – ${r.i.name}${r.i.sn ? ' [' + r.i.sn + ']' : ''}`);
+  });
+  if (res.length > 40) L.push(`… ועוד ${res.length - 40}`);
+  const text = L.join('\n');
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+}
+let srchTimer = null;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'sQ') return;
+  SRCH.q = e.target.value; clearTimeout(srchTimer); srchTimer = setTimeout(() => {
+    renderSearchResults(); document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); }, 200);
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'sC') { SRCH.c = e.target.value; renderSearchResults(); }
+  else if (id === 'sM') { SRCH.mode = e.target.value; renderSearchResults(); }
+  else if (id === 'sD') { SRCH.days = e.target.value === 'custom' ? 'custom' : +e.target.value; renderSearch(); }
+  else if (id === 'sFrom') { SRCH.from = e.target.value; renderSearchResults(); }
+  else if (id === 'sTo') { SRCH.to = e.target.value; renderSearchResults(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-chip], #sPrint, #sCsv, #sWa'); if (!t) return;
+  if (t.dataset.chip) { SRCH.q = lc(SRCH.q) === t.dataset.chip ? '' : t.dataset.chip; document.getElementById('sQ').value = SRCH.q;
+    document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); renderSearchResults(); }
+  else if (t.id === 'sPrint') print();
+  else if (t.id === 'sCsv') searchCsv();
+  else if (t.id === 'sWa') searchShare();
+});
+
 /* =================== COMMANDER DASHBOARD =================== */
 /* readiness = parts marked OK out of all parts (unchecked parts are not counted as ready) */
 function contStatus(c){ const s = stats(c); return s.bad ? 'red' : (s.t && s.ok === s.t ? 'green' : 'grey'); }
@@ -1011,14 +1198,15 @@ function renderFaults(){
 
 /* =================== navigation =================== */
 function show(view){
-  ['home','detail','report','faults','dash'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
+  ['home','detail','report','faults','dash','search'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
   document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
-  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : view === 'dash' ? 'לוח מפקד' : 'פלגה קלה 5252';
+  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : view === 'dash' ? 'לוח מפקד' : view === 'search' ? 'חיפוש ודוחות' : 'פלגה קלה 5252';
   if (view === 'home') renderHome();
   if (view === 'detail') renderDetail();
   if (view === 'report') renderReport();
   if (view === 'faults') renderFaults();
   if (view === 'dash') renderDash();
+  if (view === 'search') renderSearch();
   updateFaultBadge();
   scrollTo(0, 0);
 }
@@ -1276,8 +1464,8 @@ let pendingRender = false;
 const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
 function rerender(){
   if (typing()) { pendingRender = true; return; }
-  const v = ['home','detail','report','faults','dash'].find(v => !document.getElementById(v).classList.contains('hidden'));
-  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : v === 'dash' ? renderDash() : renderReport());
+  const v = ['home','detail','report','faults','dash','search'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : v === 'dash' ? renderDash() : v === 'search' ? renderSearchResults() : renderReport());
   updateFaultBadge();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
