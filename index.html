@@ -158,7 +158,24 @@
   /* ---------- bottom bar ---------- */
   nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(4,12,22,.94);border-top:1px solid var(--line)}
-  nav.bar .btn{flex:1;max-width:200px;padding:8px 6px}
+  nav.bar .btn{flex:1;max-width:200px;padding:8px 4px;font-size:13px;white-space:nowrap}
+  /* commander dashboard: status = color + icon + label, never color alone */
+  .kpi{display:flex;align-items:center;gap:14px}
+  .kpi .big{font-size:54px;font-weight:800;line-height:1}
+  .kpi .big small{font-size:24px}
+  .stack{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;background:#0b2236}
+  .stack i{display:block;height:100%}
+  .s-ok{background:#2ecc71} .s-bad{background:#ff4d4f} .s-un{background:#6b7c8c}
+  .lgd{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .lgd span{display:inline-flex;align-items:center;gap:5px} .lgd b{font-weight:700}
+  .sw8{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .dtile{text-align:right;border:1px solid var(--line);border-inline-start:5px solid #6b7c8c;border-radius:12px;padding:9px;background:rgba(4,16,28,.75)}
+  .dtile.green{border-inline-start-color:#2ecc71} .dtile.red{border-inline-start-color:#ff4d4f}
+  .dtile .nm{font-weight:700;font-size:15px} .dtile .pc{font-size:26px;font-weight:800;margin-top:2px}
+  .dtile .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-top:3px;background:rgba(107,124,140,.25);color:#c9d6e2}
+  .dtile.green .pill{background:rgba(46,204,113,.18);color:#7ef0ad} .dtile.red .pill{background:rgba(255,77,79,.18);color:#ff9a9b}
+  .dtile .stack{height:8px;margin-top:6px} .dtile .m{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.4}
   nav.bar .btn .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;margin-inline-start:4px}
   /* container not checked for 14+ days */
   .ctr.stale svg{filter:drop-shadow(0 0 3px #ff2d2d) drop-shadow(0 0 10px rgba(255,45,45,.75)) saturate(1.5) hue-rotate(-28deg)}
@@ -224,10 +241,12 @@
   <section id="detail" class="hidden"></section>
   <section id="report" class="hidden"></section>
   <section id="faults" class="hidden"></section>
+  <section id="dash" class="hidden"></section>
 </div>
 
 <nav class="bar">
   <button class="btn" data-go="home">🏠 מכולות</button>
+  <button class="btn" data-go="dash">📊 לוח מפקד</button>
   <button class="btn" data-go="faults" id="navFaults">🛠️ תקלות</button>
   <button class="btn pri" data-go="report">📄 דוח</button>
 </nav>
@@ -417,6 +436,7 @@ S.containers.forEach(c => {
     if (!has('נקודת חיבור סיבים')) addToGroup(c, it('סיבים','נקודת חיבור סיבים (ODF)'));
     [...FIBERS_275].forEach(n => { if (!has('סיב למכולת ' + n)) addToGroup(c, it('סיבים','סיב למכולת ' + n)); });
   }
+  if (!has('שלימות תיבת חיבורים')) addToGroup(c, it('חשמל','שלימות תיבת חיבורים חיצונית'));
   /* grounding, ladders (2 for two-door containers), AVENA8 wheel */
   if (!has('הארקה')) addToGroup(c, it('חשמל','הארקה קיימת ותקינה'));
   const twoDoors = c.doors.filter(d => 'LCR'.includes(d)).length >= 2;
@@ -869,6 +889,50 @@ function renderReport(){
     </div>`;
 }
 
+/* =================== COMMANDER DASHBOARD =================== */
+/* readiness = parts marked OK out of all parts (unchecked parts are not counted as ready) */
+function contStatus(c){ const s = stats(c); return s.bad ? 'red' : (s.t && s.ok === s.t ? 'green' : 'grey'); }
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+function stackBar(ok, bad, un){
+  const t = ok + bad + un || 1;
+  return `<div class="stack" role="img" aria-label="תקין ${ok}, לא תקין ${bad}, לא נבדק ${un}">${[[ok,'s-ok'],[bad,'s-bad'],[un,'s-un']].filter(x => x[0]).map(x => `<i class="${x[1]}" style="width:${x[0] / t * 100}%"></i>`).join('')}</div>`;
+}
+function renderDash(){
+  let T = 0, O = 0, B = 0;
+  S.containers.forEach(c => { const s = stats(c); T += s.t; O += s.ok; B += s.bad; });
+  const U = T - O - B;
+  const cs = S.containers.map((c, ci) => ({ c, ci, st: contStatus(c), s: stats(c) }));
+  const n = k => cs.filter(x => x.st === k).length;
+  const order = { red: 0, grey: 1, green: 2 };
+  const LBL = { green: '✅ כשירה', red: '❌ תקלות', grey: '⏳ לא נבדקה במלואה' };
+  document.getElementById('dash').innerHTML = `
+    <div class="panel">
+      <h2>📊 לוח מפקד</h2>
+      <div class="kpi">
+        <div class="big">${pct(O, T)}<small>%</small></div>
+        <div><b>כשירות כוללת</b><div class="sub">${O} מתוך ${T} רכיבים תקינים<br>רכיב שלא נבדק לא נחשב כשיר</div></div>
+      </div>
+      ${stackBar(O, B, U)}
+      <div class="lgd"><span><i class="sw8 s-ok"></i>✅ תקין <b>${O}</b></span><span><i class="sw8 s-bad"></i>❌ לא תקין <b>${B}</b></span><span><i class="sw8 s-un"></i>⏳ לא נבדק <b>${U}</b></span></div>
+      <div class="lgd" style="margin-top:12px"><span>מכולות:</span><span>✅ כשירות <b>${n('green')}</b></span><span>❌ עם תקלות <b>${n('red')}</b></span><span>⏳ חלקית <b>${n('grey')}</b></span></div>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:16px">מצב לפי מכולה</h2>
+      <div class="sub">תקלות קודם · הקש על מכולה לפתיחה</div>
+      <div class="dgrid">
+        ${cs.slice().sort((a, b) => order[a.st] - order[b.st] || pct(a.s.ok, a.s.t) - pct(b.s.ok, b.s.t)).map(({ c, ci, st, s }) => {
+          const d = daysSince(c.lastAt), rec = c.items.filter(isRecurring).length;
+          return `<button class="dtile ${st}" data-open="${ci}">
+            <div class="nm">${esc(c.name)}</div>
+            <span class="pill">${st === 'red' ? `❌ ${s.bad} תקלות` : LBL[st]}</span>
+            <div class="pc">${pct(s.ok, s.t)}%</div>
+            ${stackBar(s.ok, s.bad, s.t - s.done)}
+            <div class="m">${s.ok}/${s.t} תקינים${rec ? ` · 🔁 ${rec} חוזרות` : ''}<br>${d === null ? '⚠️ טרם נבדקה' : `${isStale(c) ? '⚠️ ' : ''}נבדקה לפני ${d} ימים`}</div>
+          </button>`; }).join('')}
+      </div>
+    </div>`;
+}
+
 /* =================== FAULTS SCREEN =================== */
 function renderFaults(){
   const all = [];
@@ -919,13 +983,14 @@ function renderFaults(){
 
 /* =================== navigation =================== */
 function show(view){
-  ['home','detail','report','faults'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
+  ['home','detail','report','faults','dash'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
   document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
-  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : 'פלגה קלה 5252';
+  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : view === 'dash' ? 'לוח מפקד' : 'פלגה קלה 5252';
   if (view === 'home') renderHome();
   if (view === 'detail') renderDetail();
   if (view === 'report') renderReport();
   if (view === 'faults') renderFaults();
+  if (view === 'dash') renderDash();
   updateFaultBadge();
   scrollTo(0, 0);
 }
@@ -1072,8 +1137,8 @@ let pendingRender = false;
 const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
 function rerender(){
   if (typing()) { pendingRender = true; return; }
-  const v = ['home','detail','report','faults'].find(v => !document.getElementById(v).classList.contains('hidden'));
-  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : renderReport());
+  const v = ['home','detail','report','faults','dash'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : v === 'dash' ? renderDash() : renderReport());
   updateFaultBadge();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
