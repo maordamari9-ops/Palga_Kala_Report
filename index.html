@@ -128,21 +128,6 @@
   .row{display:flex;align-items:center;gap:8px}
   .item .name{flex:1;font-weight:600;font-size:15px}
   .ico{background:none;border:0;color:var(--mut);font-size:16px;padding:2px 4px}
-  /* voice */
-  .mic{font-size:18px;padding:2px 6px;border-radius:50%}
-  .mic.big{background:rgba(53,182,255,.15);border:1px solid var(--line)}
-  .mic.on{background:#ff4d4f;color:#fff;animation:micPulse 1s infinite}
-  @keyframes micPulse{50%{box-shadow:0 0 0 8px rgba(255,77,79,.25)}}
-  .note-row{display:flex;gap:6px;align-items:center} .note-row input,.note-row textarea{flex:1}
-  .no-voice .mic{display:none}
-  #voiceDlg{width:min(92vw,400px);text-align:center}
-  #voiceDlg .vstep{font-weight:700;font-size:16px;color:var(--acc)}
-  #voiceDlg .vq{font-size:20px;font-weight:700;margin-top:6px}
-  #voiceDlg .vmic{width:84px;height:84px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;
-    background:#ff4d4f;animation:micPulse 1.1s infinite}
-  #voiceDlg .vmic.idle{background:#2b3a48;animation:none}
-  #voiceDlg .vlive{min-height:48px;font-size:17px;padding:8px;border-radius:10px;background:#071827;border:1px solid var(--line)}
-  #voiceDlg .vlive.err{color:#ff9a9b;font-size:15px}
   .sw{display:flex;gap:6px;margin-top:8px}
   .sw button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#0a1c2e;font-size:14px;font-weight:600}
   .sw .o.on{background:var(--ok);border-color:var(--ok);color:#03200f}
@@ -173,65 +158,7 @@
   /* ---------- bottom bar ---------- */
   nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(4,12,22,.94);border-top:1px solid var(--line)}
-  nav.bar .btn{flex:1;max-width:200px;padding:8px 2px;font-size:12.5px;white-space:nowrap}
-  nav.bar{gap:5px;padding-left:8px;padding-right:8px}
-  /* search & reports */
-  .sform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-  .sform .full{grid-column:1/-1}
-  .sform select,.sform input{width:100%}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .chips button{border:1px solid var(--line);background:#0a1c2e;border-radius:16px;padding:5px 11px;font-size:13px}
-  .chips button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
-  .ep{border:1px solid var(--line);border-radius:12px;padding:9px;margin-top:8px;background:rgba(4,16,28,.7);display:block;width:100%;text-align:right}
-  .ep.open{border-color:rgba(255,77,79,.7)} .ep.closed{border-color:rgba(46,204,113,.45)}
-  .ep .t{font-weight:700} .ep .m{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45} .ep .fx{font-size:13px;margin-top:4px}
-  .ssum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
-  .ssum div{border:1px solid var(--line);border-radius:10px;padding:6px 2px} .ssum b{display:block;font-size:20px}
-  mark{background:rgba(255,210,74,.35);color:inherit;border-radius:3px;padding:0 1px}
-  .print-only{display:none}
-  /* commander dashboard: status = color + icon + label, never color alone */
-  .kpi{display:flex;align-items:center;gap:14px}
-  .kpi .big{font-size:54px;font-weight:800;line-height:1}
-  .kpi .big small{font-size:24px}
-  .stack{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;background:#0b2236}
-  .stack i{display:block;height:100%}
-  .s-ok{background:#2ecc71} .s-bad{background:#ff4d4f} .s-un{background:#6b7c8c}
-  .lgd{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
-  .lgd span{display:inline-flex;align-items:center;gap:5px} .lgd b{font-weight:700}
-  .sw8{width:10px;height:10px;border-radius:3px;display:inline-block}
-  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .dtile{text-align:right;border:1px solid var(--line);border-inline-start:5px solid #6b7c8c;border-radius:12px;padding:9px;background:rgba(4,16,28,.75)}
-  .dtile.green{border-inline-start-color:#2ecc71} .dtile.red{border-inline-start-color:#ff4d4f}
-  .dtile .nm{font-weight:700;font-size:15px} .dtile .pc{font-size:26px;font-weight:800;margin-top:2px}
-  .dtile .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-top:3px;background:rgba(107,124,140,.25);color:#c9d6e2}
-  .dtile.green .pill{background:rgba(46,204,113,.18);color:#7ef0ad} .dtile.red .pill{background:rgba(255,77,79,.18);color:#ff9a9b}
-  .dtile .stack{height:8px;margin-top:6px} .dtile .m{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.4}
-  nav.bar .btn .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;margin-inline-start:4px}
-  /* container not checked for 14+ days */
-  .ctr.stale svg{filter:drop-shadow(0 0 3px #ff2d2d) drop-shadow(0 0 10px rgba(255,45,45,.75)) saturate(1.5) hue-rotate(-28deg)}
-  .ctr .stale-l{display:block;font-size:10px;font-weight:700;color:#ff5c5c;text-shadow:0 1px 2px #000}
-  /* closed fault */
-  .fixed{margin-top:8px;padding:8px;border-radius:10px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.5);font-size:13px;line-height:1.45}
-  /* faults screen */
-  .fcard{display:block;width:100%;text-align:right;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:rgba(4,16,28,.7)}
-  .fcard.open{border-color:rgba(255,77,79,.7)} .fcard.recurring{border-color:#ff8c00}
-  .fcard .t{font-weight:700;font-size:15px} .fcard .m{font-size:12px;color:var(--mut);margin-top:3px}
-  .days{float:left;font-size:12px;font-weight:700;color:#ff5c5c}
-  .barrow{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;background:none;border:0;padding:0;text-align:right}
-  .barrow .lbl{flex:0 0 46%;font-size:13px} .barrow .trk{flex:1;height:14px;background:#0b2236;border-radius:7px;overflow:hidden}
-  .barrow .trk i{display:block;height:100%;background:linear-gradient(90deg,#ff8c00,#ff4d4f)} .barrow .n{flex:0 0 24px;font-weight:700;font-size:13px}
-  /* lock screen */
-  /* roles: only the admin changes parts; the viewer only looks */
-  html[data-role="user"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore),
-  html[data-role="viewer"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport){display:none!important}
-  html[data-role="user"] :is([data-mast],[data-linkto],[data-linkall]),
-  html[data-role="viewer"] :is(.sw button,[data-mast],[data-linkto],[data-linkall]){opacity:.45}
-  .lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-    background:radial-gradient(circle at 50% 35%,rgba(20,60,95,.96),rgba(4,12,22,.98));padding:24px;text-align:center}
-  .lock img{width:110px;filter:drop-shadow(0 0 14px rgba(255,60,40,.5))}
-  .lock h2{margin:0;font-size:20px} .lock input{max-width:240px;text-align:center;font-size:24px;letter-spacing:4px;direction:ltr}
-  .lock .btn{min-width:160px;font-size:16px} .lock.hidden{display:none}
-  .lock.shake input{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+  nav.bar .btn{flex:1;max-width:200px}
 
   /* ---------- report ---------- */
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -249,9 +176,6 @@
 
   @media print{
     #bin,nav.bar,header.top,.noprint{display:none!important}
-    .print-only{display:block!important}
-    .ep{border:1px solid #999!important;background:#fff!important;break-inside:avoid} .ep .m{color:#333!important}
-    .ssum div{border-color:#999} mark{background:#ffe58a}
     body,html{background:#fff;color:#000}
     .app{padding:0}
     .panel{background:#fff;border:0;max-width:none}
@@ -270,7 +194,6 @@
     <div class="hmid">
       <h1 id="hdr">פלגה קלה 5252</h1>
       <button class="sync-st" id="syncSt" data-go="report">⚪ לא מסונכרן</button>
-      <button class="sync-st" id="roleBadge" title="החלפת משתמש"></button>
       <button class="btn sm hidden" id="backBtn">→ חזרה</button>
     </div>
     <img class="side-emb l" id="embL" alt="סמל חיל התקשוב">
@@ -279,56 +202,16 @@
   <section id="home"></section>
   <section id="detail" class="hidden"></section>
   <section id="report" class="hidden"></section>
-  <section id="faults" class="hidden"></section>
-  <section id="dash" class="hidden"></section>
-  <section id="search" class="hidden"></section>
 </div>
 
 <nav class="bar">
   <button class="btn" data-go="home">🏠 מכולות</button>
-  <button class="btn" data-go="dash">📊 לוח</button>
-  <button class="btn" data-go="faults" id="navFaults">🛠️ תקלות</button>
-  <button class="btn" data-go="search">🔍 חיפוש</button>
-  <button class="btn pri" data-go="report">📄 דוח</button>
+  <button class="btn pri" data-go="report">📄 מסמך בדיקה</button>
 </nav>
 
 <input type="file" id="embFile" accept="image/*" class="hidden">
 <input type="file" id="jsonFile" accept="application/json,.json" class="hidden">
 <input type="file" id="importFile" accept="application/json,.json,text/plain,*/*" multiple class="hidden">
-
-<dialog id="voiceDlg">
-  <div class="vstep" id="vStep"></div>
-  <div class="vq" id="vQ"></div>
-  <div class="vmic" id="vMic">🎤</div>
-  <div class="vlive" id="vLive"></div>
-  <div class="sub" id="vHint" style="margin-top:6px"></div>
-  <div class="acts" style="justify-content:center">
-    <button class="btn pri" id="vDone">סיימתי לדבר</button>
-    <button class="btn" id="vCancel">ביטול</button>
-  </div>
-</dialog>
-
-<dialog id="closeDlg">
-  <form method="dialog" id="closeForm">
-    <h3 style="margin-top:0">✅ סגירת תקלה</h3>
-    <div class="sub" id="closeWhat"></div>
-    <div class="f"><label>שם הטכנאי</label><input name="tech" required autocomplete="off"></div>
-    <div class="f"><label>הסבר הטכנאי – מה נעשה כדי לתקן</label><div class="note-row"><textarea name="fix" rows="3" required minlength="3" placeholder="לדוגמה: הוחלף ספק כוח, נבדק – עובד"></textarea><button type="button" class="ico mic" data-dictatefix="1" title="הקלטת הסבר" aria-label="הקלטת הסבר">🎤</button></div></div>
-    <div class="acts">
-      <button class="btn pri" value="save">סגור תקלה</button>
-      <button class="btn" value="cancel" formnovalidate>ביטול</button>
-    </div>
-  </form>
-</dialog>
-
-<div class="lock" id="lock">
-  <img id="lockEmb" alt="">
-  <h2>דוח בדיקות פלגה קלה 5252</h2>
-  <div class="sub">הזן קוד כניסה</div>
-  <input id="lockCode" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••">
-  <button class="btn pri" id="lockGo">כניסה</button>
-  <div class="sub" id="lockErr" style="color:#ff5c5c;min-height:18px"></div>
-</div>
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
@@ -482,14 +365,12 @@ S.containers.forEach(c => {
     }
   }
   if (c.corner && !c.links) { c.links = {}; (HUB_TARGETS[c.key] || []).forEach(k => { c.links[k] = !!c.link; }); }
-  delete c.link;   // old single switch, replaced by per-container links
   if (c.key === 'cleft') {
     if (c.name === 'מכולה שמאלית') c.name = '275';
     if (c.link === undefined) c.link = false;
     if (!has('נקודת חיבור סיבים')) addToGroup(c, it('סיבים','נקודת חיבור סיבים (ODF)'));
     [...FIBERS_275].forEach(n => { if (!has('סיב למכולת ' + n)) addToGroup(c, it('סיבים','סיב למכולת ' + n)); });
   }
-  if (!has('שלימות תיבת חיבורים')) addToGroup(c, it('חשמל','שלימות תיבת חיבורים חיצונית'));
   /* grounding, ladders (2 for two-door containers), AVENA8 wheel */
   if (!has('הארקה')) addToGroup(c, it('חשמל','הארקה קיימת ותקינה'));
   const twoDoors = c.doors.filter(d => 'LCR'.includes(d)).length >= 2;
@@ -522,8 +403,7 @@ const histKey = e => e.at + '|' + e.s;
 function pruneHist(h){ const cut = Date.now() - 365 * DAY; return h.filter(e => Date.parse(e.at) >= cut).sort((a, b) => a.at < b.at ? -1 : 1).slice(-60); }
 function unionHist(a, b){ const m = new Map(); [...(a || []), ...(b || [])].forEach(e => m.set(histKey(e), e)); return pruneHist([...m.values()]); }
 window.unionHist = unionHist;
-function addHist(i, prevStatus, extra){
-  if (extra && extra.fix) { (i.hist || (i.hist = [])).push({ s: i.status, at: i.at, by: i.by, fix: extra.fix }); i.hist = pruneHist(i.hist); return; }
+function addHist(i, prevStatus){
   const h = i.hist || (i.hist = []), last = h[h.length - 1], now = Date.now();
   const quick = last && last.by === i.by && now - Date.parse(last.at) < 10 * 60 * 1000 && last.s === prevStatus;
   if (!i.status) { if (quick) h.pop(); }                       // un-marked right away = mistake, forget it
@@ -551,29 +431,13 @@ const isRecurring = i => !!recurInfo(i);
 function recurHTML(i){
   const r = recurInfo(i); if (!r) return '';
   return `<div class="recur">🔁 <b>תקלה חוזרת</b> – ${r.count} תקלות בחודשיים האחרונים.<br>
-    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}
-    ${r.fixed.fix ? `<br>🔧 הטיפול הקודם: ${esc(r.fixed.fix)}` : ''}</div>`;
+    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}</div>`;
 }
 function histHTML(i){
   const h = (i.hist || []).slice().reverse();
-  if (!h.length) return '';
+  if (h.length < 2) return '';
   return `<details class="hist"><summary>היסטוריית בדיקות (${h.length})</summary><ul style="margin:4px 0;padding-inline-start:18px">
-    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}${e.fix ? `<br>🔧 ${esc(e.fix)}` : ''}</li>`).join('')}</ul></details>`;
-}
-/* last closure of a part that is OK now */
-function lastFix(i){ const e = (i.hist || []).slice(-1)[0]; return i.status === 'ok' && e && e.s === 'ok' && e.fix ? e : null; }
-function fixHTML(i){ const e = lastFix(i); return e ? `<div class="fixed">🔧 התקלה נסגרה ע"י <b>${esc(e.by)}</b> · ${fmt(e.at)}<br>${esc(e.fix)}</div>` : ''; }
-/* the current fault started at the first "bad" of the latest run of "bad" checks */
-function openSince(i){
-  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1); let start = null;
-  for (let k = h.length - 1; k >= 0 && h[k].s === 'bad'; k--) start = h[k];
-  return start ? start.at : i.at;
-}
-function faultCount(i){ let n = 0, prev = ''; (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1).forEach(e => { if (e.s === 'bad' && prev !== 'bad') n++; prev = e.s; }); return n; }
-const daysSince = iso => iso ? Math.floor((Date.now() - Date.parse(iso)) / DAY) : null;
-function updateFaultBadge(){
-  const n = S.containers.reduce((a, c) => a + c.items.filter(i => i.status === 'bad').length, 0);
-  const b = document.getElementById('navFaults'); if (b) b.innerHTML = `🛠️ תקלות${n ? `<span class="cnt">${n}</span>` : ''}`;
+    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}</li>`).join('')}</ul></details>`;
 }
 function allRecurring(){
   const out = [];
@@ -602,10 +466,10 @@ window.notifyRecurring = list => {
 };
 window.recurringIds = () => new Set(allRecurring().map(x => x.i.id));
 
-function stamp(c, items, prev, extra){
+function stamp(c, items, prev){
   const now = new Date().toISOString();
-  items.forEach((i, k) => { i.by = i.status ? ((extra && extra.tech) || S.meta.inspector) : ''; i.at = i.status ? now : ''; touch(i);
-    addHist(i, prev ? prev[k] : undefined, extra); });
+  items.forEach((i, k) => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i);
+    addHist(i, prev ? prev[k] : undefined); });
   c.lastBy = S.meta.inspector; c.lastAt = now;
   S.meta.lastBy = S.meta.inspector; S.meta.lastAt = now; S.meta.date = now.slice(0,10);
   save();
@@ -657,12 +521,16 @@ function containerSVG(features, opt){
 }
 const cornerOpt = c => c.corner ? { side: c.corner, mast: c.mast, label: c.name.length <= 4 ? esc(c.name) : '' } : undefined;
 
-
+/* default emblem placeholder (tap to replace with real unit emblem image) */
+const defaultEmblem = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c8fd6"/><stop offset="1" stop-color="#0d3f66"/></linearGradient></defs>
+  <path d="M50 6 L88 20 V50 C88 72 70 88 50 95 C30 88 12 72 12 50 V20 Z" fill="url(#eg)" stroke="#9fe3ff" stroke-width="3"/>
+  <path d="M55 18 L36 52 H50 L42 80 L66 42 H52 Z" fill="#ffd24a" opacity=".9"/>
+  <text x="50" y="62" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff" stroke="#0d3f66" stroke-width="1">52</text>
+</svg>`;
 
 /* =================== HOME =================== */
-const STALE_DAYS = 14;
-const isStale = c => { const d = daysSince(c.lastAt); return d === null || d > STALE_DAYS; };
-let FLY_START = Date.now(); const FLY_MS = 2000;
+const FLY_START = Date.now(), FLY_MS = 2000;
 function flyState(){
   const t = Date.now() - FLY_START;
   if (t > FLY_MS + 200) return { cls: '', emb: '', ring: '' };
@@ -672,21 +540,19 @@ function renderHome(){
   const fly = flyState();
   const el = document.getElementById('home');
   const tag = c => {
-    const d = daysSince(c.lastAt), stale = isStale(c);
-    const staleL = stale ? `<span class="stale-l">⚠️ ${d === null ? 'טרם נבדקה' : `לא נבדקה ${d} ימים`}</span>` : '';
     const s = stats(c), cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
     const rc = c.items.filter(isRecurring).length;
     const lbl = (rc ? '🔁 ' : '') + (s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`);
-    return `${staleL}<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
+    return `<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
   };
   const ringList = S.containers.map((c, i) => ({ c, i })).filter(x => !x.c.corner), n = ringList.length;
   const ring = ringList.map(({ c, i }, k) => {
     const a = (k / n) * Math.PI * 2 - Math.PI / 2, r = 36;
     const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
-    return `<button class="ctr${isStale(c) ? ' stale' : ''}" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
+    return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
   }).join('');
   const corners = S.containers.map((c, i) => c.corner ?
-    `<button class="ctr corner ${c.corner}${isStale(c) ? ' stale' : ''}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
+    `<button class="ctr corner ${c.corner}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
   el.innerHTML = `<div class="field"><svg class="cables"></svg><div class="stage">${ring}
       <div class="center ${fly.cls}" style="${fly.ring}">
         <div class="emb ${fly.cls}" id="emb" title="הקש להחלפת סמל" style="${fly.emb}"><img src="${S.meta.emblem || EMB_UNIT}" alt="סמל יחידה"></div>
@@ -839,15 +705,14 @@ function planMivtzaim(c){
 function itemHTML(i){
   return `<div class="item ${i.status||''}${isRecurring(i) ? ' recurring' : ''}" data-id="${i.id}">
     <div class="row"><span class="name">${esc(i.name)}</span>
-      <button class="ico mic big" data-voice="${i.id}" title="סימון בקול: אמור תקין או לא תקין ואת התקלה" aria-label="סימון בקול">🎤</button>
       <button class="ico" data-edit="${i.id}" title="עריכה">✏️</button>
       <button class="ico" data-del="${i.id}" title="מחיקה">🗑️</button></div>
     ${i.hasSN ? `<div class="f"><label>S/N</label><input class="sn" data-sn="${i.id}" value="${esc(i.sn)}" placeholder="מספר סידורי" autocomplete="off"></div>` : ''}
     <div class="sw"><button class="o ${i.status==='ok'?'on':''}" data-st="ok" data-i="${i.id}">✔ תקין</button>
       <button class="b ${i.status==='bad'?'on':''}" data-st="bad" data-i="${i.id}">✖ לא תקין</button></div>
     <div class="f ${i.status==='bad'||i.note?'':'hidden'}" data-notebox="${i.id}"><label>הערה / תיאור תקלה</label>
-      <div class="note-row"><input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה – או הקלט 🎤"><button class="ico mic" data-dictate="${i.id}" title="הקלטת תיאור התקלה" aria-label="הקלטת תיאור התקלה">🎤</button></div></div>
-    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${fixHTML(i)}${histHTML(i)}</div>
+      <input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה"></div>
+    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${histHTML(i)}</div>
   </div>`;
 }
 
@@ -891,8 +756,7 @@ function renderDetail(){
       ${groups.map(g => `<div class="grp" data-g="${esc(g)}"><h3><span>${esc(g)}</span>
           <button class="btn sm" data-allok="${esc(g)}">הכל תקין</button></h3>
           ${c.items.filter(i => i.group === g).map(itemHTML).join('')}</div>`).join('')}
-      <div class="acts"><button class="btn pri" id="sendWa">📲 סיום בדיקה – שלח סיכום בוואטסאפ</button>
-        <button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
+      <div class="acts"><button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
     </div>`;
 }
 
@@ -905,9 +769,9 @@ function renderReport(){
     return `<h3 style="margin:16px 0 6px">מכולת ${esc(c.name)} <span class="sub">(${s.ok} תקין · ${s.bad} לא תקין · ${s.t - s.done} לא נבדק)</span></h3>
       <div class="stamp" style="margin:0 0 6px">בודק אחרון: ${c.lastBy ? `<b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : '—'}</div>
       ${c.corner ? `<div class="stamp" style="margin:0 0 6px">📡 סרגון IP-20: <b>${c.mast === 'rf' ? 'RF – תורן מורם' : 'ניוח – תורן למטה'}</b> · קישור ל: <b>${linkedNames(c).join(', ') || 'אין'}</b></div>` : ''}
-      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th><th>סגירת תקלה</th></tr></thead><tbody>
+      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th></tr></thead><tbody>
       ${c.items.map(i => `<tr><td>${esc(i.group)}</td><td>${esc(i.name)}</td><td class="sn">${i.hasSN ? esc(i.sn) || '—' : ''}</td>
-        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td><td>${lastFix(i) ? '🔧 ' + esc(lastFix(i).fix) : ''}</td></tr>`).join('')}
+        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
       </tbody></table></div>`;
   }).join('');
   document.getElementById('report').innerHTML = `
@@ -923,11 +787,6 @@ function renderReport(){
       <div class="sum"><span>סה"כ רכיבים: <b>${tot.t}</b></span><span>תקין: <b class="ok">${tot.ok}</b></span>
         <span>לא תקין: <b class="bad">${tot.bad}</b></span><span>לא נבדק: <b>${tot.t - tot.ok - tot.bad}</b></span></div>
       <div class="share noprint" id="syncBox">${syncHTML()}</div>
-      <div class="share noprint">
-        <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">📲 סיכום בדיקה בוואטסאפ</h3>
-        <p class="sub" style="margin:0 0 8px">בסיום בדיקת מכולה נפתח וואטסאפ לשיחה עם המספר הזה, עם הסיכום מוכן לשליחה. ההגדרה משותפת לכל הצוות.</p>
-        <input id="waPhone" inputmode="tel" placeholder="ברירת מחדל: 0527380860" value="${esc(S.meta.waPhone || '')}" autocomplete="off" style="direction:ltr;text-align:left">
-      </div>
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">שליחה וקליטה של דוחות</h3>
         <p class="sub" style="margin:0 0 8px">החייל שולח את הדוח בוואטסאפ, והמפקד קולט אותו לאפליקציה שלו.</p>
@@ -949,278 +808,14 @@ function renderReport(){
     </div>`;
 }
 
-/* =================== SEARCH & REPORTS (up to one year back) =================== */
-const SRCH = { q: '', c: 'all', days: 365, from: '', to: '', mode: 'faults' };
-const CHIPS = ['מחשב', 'מסך', 'טלוויזיה', 'מתג', 'מזגן', 'חשמל', 'סיב', 'סרגון', 'דלת', 'שולחן'];
-const isoDay = d => d.toISOString().slice(0, 10);
-function srchRange(){
-  const now = new Date(), yearAgo = new Date(Date.now() - 365 * DAY);
-  if (SRCH.days === 'custom') {
-    let from = SRCH.from ? new Date(SRCH.from + 'T00:00:00') : yearAgo, to = SRCH.to ? new Date(SRCH.to + 'T23:59:59') : now;
-    if (from < yearAgo) from = yearAgo;
-    return { from, to };
-  }
-  return { from: new Date(Date.now() - SRCH.days * DAY), to: now };
-}
-const lc = t => String(t || '').toLowerCase();
-const words = () => lc(SRCH.q).split(/\s+/).filter(Boolean);
-const matches = (hay, ws) => { const h = lc(hay); return ws.every(w => h.includes(w)); };
-function hi(text){
-  let out = esc(text); const ws = words(); if (!ws.length) return out;
-  ws.forEach(w => { const re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); out = out.replace(re, '<mark>$1</mark>'); });
-  return out;
-}
-/* fault episodes from a part's history: opened (first "bad") -> closed (next "ok", with the technician's explanation) */
-function episodes(i){
-  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1), out = []; let ep = null;
-  h.forEach(e => {
-    if (e.s === 'bad' && !ep) ep = { start: e.at, by: e.by };
-    else if (e.s === 'ok' && ep) { ep.end = e.at; ep.tech = e.by; ep.fix = e.fix || ''; out.push(ep); ep = null; }
-  });
-  if (ep) { ep.open = true; ep.note = i.note || ''; out.push(ep); }
-  return out;
-}
-function searchResults(){
-  const { from, to } = srchRange(), ws = words(), res = [];
-  S.containers.forEach((c, ci) => {
-    if (SRCH.c !== 'all' && c.key !== SRCH.c) return;
-    c.items.forEach(i => {
-      const base = [c.name, i.group, i.name, i.sn].join(' ');
-      if (SRCH.mode === 'faults') episodes(i).forEach(ep => {
-        const t = new Date(ep.start);
-        if (t < from || t > to) return;
-        if (!matches([base, ep.by, ep.tech, ep.fix, ep.note].join(' '), ws)) return;
-        res.push({ kind: 'ep', c, ci, i, ep, at: ep.start });
-      });
-      else if (SRCH.mode === 'events') (i.hist || []).forEach(e => {
-        const t = new Date(e.at);
-        if (t < from || t > to) return;
-        if (!matches([base, e.by, e.fix, e.s === 'bad' ? 'לא תקין ' + (i.note || '') : 'תקין'].join(' '), ws)) return;
-        res.push({ kind: 'ev', c, ci, i, e, at: e.at });
-      });
-      else if (matches([base, i.note, i.by].join(' '), ws)) res.push({ kind: 'part', c, ci, i, at: i.at || '' });
-    });
-  });
-  return res.sort((a, b) => a.at < b.at ? 1 : -1);
-}
-function srchFilterText(){
-  const { from, to } = srchRange();
-  const cn = SRCH.c === 'all' ? 'כל המכולות' : 'מכולת ' + ((S.containers.find(c => c.key === SRCH.c) || {}).name || '');
-  const mode = { faults: 'תקלות', events: 'כל הבדיקות', parts: 'רכיבים (מצב נוכחי)' }[SRCH.mode];
-  return `${mode} · ${cn}${SRCH.q ? ` · חיפוש: "${SRCH.q}"` : ''} · מ-${fmtD(from.toISOString())} עד ${fmtD(to.toISOString())}`;
-}
-function renderSearch(){
-  const yearAgo = isoDay(new Date(Date.now() - 365 * DAY)), today = isoDay(new Date());
-  document.getElementById('search').innerHTML = `
-    <div class="panel noprint">
-      <h2>🔍 חיפוש והפקת דוחות</h2>
-      <div class="sub">חיפוש חופשי בשם רכיב, מכולה, S/N, תיאור תקלה, הסבר טכנאי או שם בודק – עד שנה אחורה</div>
-      <div class="sform">
-        <input class="full" id="sQ" placeholder="🔍 לדוגמה: מחשב, מסך גלקסיה, FOC123, נורה…" value="${esc(SRCH.q)}" autocomplete="off">
-        <select id="sC"><option value="all">כל המכולות</option>${S.containers.map(c => `<option value="${c.key}" ${SRCH.c === c.key ? 'selected' : ''}>מכולת ${esc(c.name)}</option>`).join('')}</select>
-        <select id="sD">${[[30, 'חודש אחרון'], [90, '3 חודשים'], [180, 'חצי שנה'], [365, 'שנה אחרונה'], ['custom', 'טווח תאריכים…']].map(([v, l]) => `<option value="${v}" ${String(SRCH.days) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>
-        ${SRCH.days === 'custom' ? `<input type="date" id="sFrom" min="${yearAgo}" max="${today}" value="${SRCH.from}"><input type="date" id="sTo" min="${yearAgo}" max="${today}" value="${SRCH.to}">` : ''}
-        <select id="sM" class="full">${[['faults', 'תקלות – נפתחה / נסגרה / הסבר טכנאי'], ['events', 'כל הבדיקות (תקין ולא תקין)'], ['parts', 'רכיבים – מצב נוכחי ו-S/N']].map(([v, l]) => `<option value="${v}" ${SRCH.mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      </div>
-      <div class="chips">${CHIPS.map(w => `<button data-chip="${w}" class="${lc(SRCH.q) === w ? 'on' : ''}">${w}</button>`).join('')}</div>
-    </div>
-    <div id="sRes"></div>`;
-  renderSearchResults();
-}
-function renderSearchResults(){
-  const res = searchResults(), box = document.getElementById('sRes'); if (!box) return;
-  const eps = res.filter(r => r.kind === 'ep'), open = eps.filter(r => r.ep.open).length;
-  const parts = new Set(res.map(r => r.i.id)).size;
-  const dur = eps.filter(r => r.ep.end).map(r => (Date.parse(r.ep.end) - Date.parse(r.ep.start)) / DAY);
-  const avg = dur.length ? (dur.reduce((a, b) => a + b, 0) / dur.length) : null;
-  const card = r => {
-    if (r.kind === 'ep') { const ep = r.ep, days = Math.max(0, Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY));
-      return `<button class="ep ${ep.open ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
-        <div class="t">${ep.open ? '❌' : '✅'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
-        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}</div>
-        <div class="m">נפתחה ${fmt(ep.start)}${ep.by ? ` · ${hi(ep.by)}` : ''}${ep.open ? ` · <b style="color:#ff5c5c">פתוחה ${days} ימים</b>` : ` · נסגרה ${fmt(ep.end)} (${days} ימים)`}</div>
-        ${ep.open && ep.note ? `<div class="fx">📝 ${hi(ep.note)}</div>` : ''}
-        ${ep.fix ? `<div class="fx">🔧 ${hi(ep.tech || '')}: ${hi(ep.fix)}</div>` : ''}</button>`; }
-    if (r.kind === 'ev') return `<button class="ep ${r.e.s === 'bad' ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
-        <div class="t">${r.e.s === 'bad' ? '❌ לא תקין' : '✅ תקין'} – ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
-        <div class="m">${fmt(r.e.at)}${r.e.by ? ` · ${hi(r.e.by)}` : ''}</div>${r.e.fix ? `<div class="fx">🔧 ${hi(r.e.fix)}</div>` : ''}</button>`;
-    return `<button class="ep ${r.i.status === 'bad' ? 'open' : r.i.status === 'ok' ? 'closed' : ''}" data-recur="${r.ci}|${r.i.id}">
-        <div class="t">${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
-        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}${r.i.by ? ` · נבדק ע"י ${hi(r.i.by)} ${fmtD(r.i.at)}` : ''}</div>
-        ${r.i.note ? `<div class="fx">📝 ${hi(r.i.note)}</div>` : ''}</button>`;
-  };
-  box.innerHTML = `
-    <div class="panel">
-      <div class="print-only"><div class="rep-head"><img src="${EMB_UNIT}" alt=""><h2>דוח תקלות – פלגה קלה 5252</h2><img src="${EMB_TIKSHUV}" alt=""></div>
-        <p>הופק: ${fmt(new Date().toISOString())}${S.meta.inspector ? ` · ע"י ${esc(S.meta.inspector)}` : ''}</p></div>
-      <div class="sub">${esc(srchFilterText())}</div>
-      <div class="ssum">
-        <div><b>${res.length}</b>${SRCH.mode === 'faults' ? 'תקלות' : SRCH.mode === 'events' ? 'בדיקות' : 'רכיבים'}</div>
-        <div><b>${parts}</b>רכיבים</div>
-        <div><b style="color:#ff5c5c">${SRCH.mode === 'faults' ? open : res.filter(r => (r.e ? r.e.s : r.i.status) === 'bad').length}</b>${SRCH.mode === 'faults' ? 'פתוחות' : 'לא תקין'}</div>
-        <div><b>${avg === null ? '—' : avg.toFixed(1)}</b>ימי טיפול (ממוצע)</div>
-      </div>
-      <div class="acts noprint">
-        <button class="btn pri" id="sPrint">🖨️ הפק דוח / PDF</button>
-        <button class="btn" id="sCsv">📊 אקסל</button>
-        <button class="btn" id="sWa">💬 וואטסאפ</button>
-      </div>
-      ${res.length ? res.slice(0, 300).map(card).join('') + (res.length > 300 ? `<p class="sub">מוצגות 300 תוצאות ראשונות מתוך ${res.length} – הדוח באקסל כולל את כולן</p>` : '')
-        : '<p class="sub" style="margin-top:12px">לא נמצאו תוצאות. נסה מילה אחרת, מכולה אחרת או טווח ארוך יותר.</p>'}
-    </div>`;
-}
-function searchCsv(){
-  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, res = searchResults();
-  const head = [['דוח חיפוש – פלגה קלה 5252'], [srchFilterText()], ['הופק', fmt(new Date().toISOString())], []];
-  const rows = SRCH.mode === 'faults'
-    ? [['מכולה','מיקום','רכיב','S/N','נפתחה','נפתחה ע"י','סטטוס','נסגרה','טכנאי','הסבר סגירה','ימי טיפול','תיאור תקלה'],
-       ...res.map(r => { const ep = r.ep; return [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(ep.start), ep.by, ep.open ? 'פתוחה' : 'נסגרה', fmt(ep.end), ep.tech, ep.fix,
-         Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY), ep.note]; })]
-    : SRCH.mode === 'events'
-    ? [['מכולה','מיקום','רכיב','S/N','מועד','מצב','בודק','הסבר טכנאי'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(r.e.at), r.e.s === 'bad' ? 'לא תקין' : 'תקין', r.e.by, r.e.fix])]
-    : [['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, stName(r.i.status), r.i.note, r.i.by, fmt(r.i.at)])];
-  download(`דוח_חיפוש_5252_${isoDay(new Date())}.csv`, '﻿' + [...head, ...rows].map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
-}
-async function searchShare(){
-  const res = searchResults(), L = ['🔍 דוח חיפוש – פלגה קלה 5252', srchFilterText(), `סה"כ: ${res.length}`, ''];
-  res.slice(0, 40).forEach(r => {
-    if (r.kind === 'ep') L.push(`${r.ep.open ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.ep.start)}${r.ep.open ? ' (פתוחה)' : ` → ${fmtD(r.ep.end)}${r.ep.fix ? ': ' + r.ep.fix : ''}`}`);
-    else if (r.kind === 'ev') L.push(`${r.e.s === 'bad' ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.e.at)} ${r.e.by || ''}`);
-    else L.push(`${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${r.c.name} – ${r.i.name}${r.i.sn ? ' [' + r.i.sn + ']' : ''}`);
-  });
-  if (res.length > 40) L.push(`… ועוד ${res.length - 40}`);
-  const text = L.join('\n');
-  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
-}
-let srchTimer = null;
-document.addEventListener('input', e => {
-  if (e.target.id !== 'sQ') return;
-  SRCH.q = e.target.value; clearTimeout(srchTimer); srchTimer = setTimeout(() => {
-    renderSearchResults(); document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); }, 200);
-});
-document.addEventListener('change', e => {
-  const id = e.target.id;
-  if (id === 'sC') { SRCH.c = e.target.value; renderSearchResults(); }
-  else if (id === 'sM') { SRCH.mode = e.target.value; renderSearchResults(); }
-  else if (id === 'sD') { SRCH.days = e.target.value === 'custom' ? 'custom' : +e.target.value; renderSearch(); }
-  else if (id === 'sFrom') { SRCH.from = e.target.value; renderSearchResults(); }
-  else if (id === 'sTo') { SRCH.to = e.target.value; renderSearchResults(); }
-});
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-chip], #sPrint, #sCsv, #sWa'); if (!t) return;
-  if (t.dataset.chip) { SRCH.q = lc(SRCH.q) === t.dataset.chip ? '' : t.dataset.chip; document.getElementById('sQ').value = SRCH.q;
-    document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); renderSearchResults(); }
-  else if (t.id === 'sPrint') print();
-  else if (t.id === 'sCsv') searchCsv();
-  else if (t.id === 'sWa') searchShare();
-});
-
-/* =================== COMMANDER DASHBOARD =================== */
-/* readiness = parts marked OK out of all parts (unchecked parts are not counted as ready) */
-function contStatus(c){ const s = stats(c); return s.bad ? 'red' : (s.t && s.ok === s.t ? 'green' : 'grey'); }
-const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-function stackBar(ok, bad, un){
-  const t = ok + bad + un || 1;
-  return `<div class="stack" role="img" aria-label="תקין ${ok}, לא תקין ${bad}, לא נבדק ${un}">${[[ok,'s-ok'],[bad,'s-bad'],[un,'s-un']].filter(x => x[0]).map(x => `<i class="${x[1]}" style="width:${x[0] / t * 100}%"></i>`).join('')}</div>`;
-}
-function renderDash(){
-  let T = 0, O = 0, B = 0;
-  S.containers.forEach(c => { const s = stats(c); T += s.t; O += s.ok; B += s.bad; });
-  const U = T - O - B;
-  const cs = S.containers.map((c, ci) => ({ c, ci, st: contStatus(c), s: stats(c) }));
-  const n = k => cs.filter(x => x.st === k).length;
-  const order = { red: 0, grey: 1, green: 2 };
-  const LBL = { green: '✅ כשירה', red: '❌ תקלות', grey: '⏳ לא נבדקה במלואה' };
-  document.getElementById('dash').innerHTML = `
-    <div class="panel">
-      <h2>📊 לוח מפקד</h2>
-      <div class="kpi">
-        <div class="big">${pct(O, T)}<small>%</small></div>
-        <div><b>כשירות כוללת</b><div class="sub">${O} מתוך ${T} רכיבים תקינים<br>רכיב שלא נבדק לא נחשב כשיר</div></div>
-      </div>
-      ${stackBar(O, B, U)}
-      <div class="lgd"><span><i class="sw8 s-ok"></i>✅ תקין <b>${O}</b></span><span><i class="sw8 s-bad"></i>❌ לא תקין <b>${B}</b></span><span><i class="sw8 s-un"></i>⏳ לא נבדק <b>${U}</b></span></div>
-      <div class="lgd" style="margin-top:12px"><span>מכולות:</span><span>✅ כשירות <b>${n('green')}</b></span><span>❌ עם תקלות <b>${n('red')}</b></span><span>⏳ חלקית <b>${n('grey')}</b></span></div>
-    </div>
-    <div class="panel">
-      <h2 style="font-size:16px">מצב לפי מכולה</h2>
-      <div class="sub">תקלות קודם · הקש על מכולה לפתיחה</div>
-      <div class="dgrid">
-        ${cs.slice().sort((a, b) => order[a.st] - order[b.st] || pct(a.s.ok, a.s.t) - pct(b.s.ok, b.s.t)).map(({ c, ci, st, s }) => {
-          const d = daysSince(c.lastAt), rec = c.items.filter(isRecurring).length;
-          return `<button class="dtile ${st}" data-open="${ci}">
-            <div class="nm">${esc(c.name)}</div>
-            <span class="pill">${st === 'red' ? `❌ ${s.bad} תקלות` : LBL[st]}</span>
-            <div class="pc">${pct(s.ok, s.t)}%</div>
-            ${stackBar(s.ok, s.bad, s.t - s.done)}
-            <div class="m">${s.ok}/${s.t} תקינים${rec ? ` · 🔁 ${rec} חוזרות` : ''}<br>${d === null ? '⚠️ טרם נבדקה' : `${isStale(c) ? '⚠️ ' : ''}נבדקה לפני ${d} ימים`}</div>
-          </button>`; }).join('')}
-      </div>
-    </div>`;
-}
-
-/* =================== FAULTS SCREEN =================== */
-function renderFaults(){
-  const all = [];
-  S.containers.forEach((c, ci) => c.items.forEach(i => all.push({ c, ci, i })));
-  const open = all.filter(x => x.i.status === 'bad').map(x => ({ ...x, since: openSince(x.i) })).sort((a, b) => (a.since || '') < (b.since || '') ? -1 : 1);
-  const top = all.map(x => ({ ...x, n: faultCount(x.i) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
-  const max = top.length ? top[0].n : 1;
-  const closed = [];
-  all.forEach(x => (x.i.hist || []).forEach(e => { if (e.fix) closed.push({ ...x, e }); }));
-  closed.sort((a, b) => a.e.at < b.e.at ? 1 : -1);
-  const stale = S.containers.map((c, ci) => ({ c, ci, d: daysSince(c.lastAt) })).filter(x => isStale(x.c));
-  document.getElementById('faults').innerHTML = `
-    <div class="panel">
-      <h2>🛠️ תקלות פתוחות (${open.length})</h2>
-      <div class="sub">מהישנה לחדשה · הקש לפתיחת הרכיב ולסגירה עם הסבר הטכנאי</div>
-      ${open.length ? open.map(x => { const d = daysSince(x.since), r = recurInfo(x.i);
-        return `<button class="fcard open${r ? ' recurring' : ''}" data-recur="${x.ci}|${x.i.id}">
-          <span class="days">${d === null ? '' : d === 0 ? 'היום' : `${d} ימים`}</span>
-          <div class="t">${r ? '🔁 ' : '❌ '}${esc(x.i.name)}</div>
-          <div class="m">מכולת ${esc(x.c.name)} · ${esc(x.i.group)}${x.i.sn ? ` · S/N ${esc(x.i.sn)}` : ''}</div>
-          <div class="m">נפתחה ${fmt(x.since)}${x.i.by ? ` · ${esc(x.i.by)}` : ''}${x.i.note ? ` · ${esc(x.i.note)}` : ''}</div>
-          ${r ? `<div class="m" style="color:#ffb347">תקלה חוזרת – ${r.count} בחודשיים</div>` : ''}</button>`; }).join('')
-        : '<p class="sub">✅ אין תקלות פתוחות</p>'}
-    </div>
-    <div class="panel">
-      <h2>📈 רכיבים שמתקלקלים הכי הרבה</h2>
-      <div class="sub">לפי היסטוריית הבדיקות של השנה האחרונה</div>
-      ${top.length ? top.map(x => `<button class="barrow" data-recur="${x.ci}|${x.i.id}">
-          <span class="lbl">${esc(x.i.name)}<br><span class="sub">${esc(x.c.name)}</span></span>
-          <span class="trk"><i style="width:${x.n / max * 100}%"></i></span><span class="n">${x.n}</span></button>`).join('')
-        : '<p class="sub">עוד אין היסטוריית תקלות</p>'}
-    </div>
-    <div class="panel">
-      <h2>🔧 תקלות שנסגרו לאחרונה</h2>
-      ${closed.length ? closed.slice(0, 15).map(x => `<button class="fcard" data-recur="${x.ci}|${x.i.id}">
-          <div class="t">✅ ${esc(x.i.name)} <span class="sub">· מכולת ${esc(x.c.name)}</span></div>
-          <div class="m">${fmt(x.e.at)} · ${esc(x.e.by || '')}</div>
-          <div class="m" style="color:var(--txt)">🔧 ${esc(x.e.fix)}</div></button>`).join('')
-        : '<p class="sub">עוד לא נסגרו תקלות עם הסבר</p>'}
-    </div>
-    <div class="panel">
-      <h2>⚠️ מכולות שלא נבדקו מעל ${STALE_DAYS} יום (${stale.length})</h2>
-      ${stale.length ? stale.map(x => `<button class="fcard open" data-open="${x.ci}"><div class="t">${esc(x.c.name)}</div>
-          <div class="m">${x.d === null ? 'טרם נבדקה' : `בדיקה אחרונה לפני ${x.d} ימים · ${fmtD(x.c.lastAt)}`}</div></button>`).join('')
-        : '<p class="sub">✅ כל המכולות נבדקו בשבועיים האחרונים</p>'}
-    </div>`;
-}
-
 /* =================== navigation =================== */
 function show(view){
-  ['home','detail','report','faults','dash','search'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
+  ['home','detail','report'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
   document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
-  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : view === 'dash' ? 'לוח מפקד' : view === 'search' ? 'חיפוש ודוחות' : 'פלגה קלה 5252';
+  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : 'פלגה קלה 5252';
   if (view === 'home') renderHome();
   if (view === 'detail') renderDetail();
   if (view === 'report') renderReport();
-  if (view === 'faults') renderFaults();
-  if (view === 'dash') renderDash();
-  if (view === 'search') renderSearch();
-  updateFaultBadge();
-  if (window.applyRole) applyRole();
   scrollTo(0, 0);
 }
 const find = iid => S.containers[cur].items.find(i => i.id === iid);
@@ -1264,17 +859,9 @@ document.addEventListener('click', e => {
     if (g) { g.scrollIntoView({block:'start'}); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); }
     return;
   }
-  if (t.id === 'sendWa') return sendContainerWa(S.containers[cur]);
-  if (t.dataset.voice) return voiceMark(find(t.dataset.voice));
-  if (t.dataset.dictate) return dictateNote(find(t.dataset.dictate));
   if (t.dataset.st) {
     if (!needInspector()) return;
-    const i = find(t.dataset.i), before = i.status;
-    if (before === 'bad' && t.dataset.st === 'ok') return openClose(i);
-    if (before === 'bad' && t.dataset.st === 'bad') {
-      const last = (i.hist || []).slice(-1)[0];
-      if (!last || Date.now() - Date.parse(last.at) > 10 * 60 * 1000) { toast('🔒 תקלה פתוחה נסגרת רק דרך <b>תקין</b> עם הסבר הטכנאי'); return; }
-    } i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
+    const i = find(t.dataset.i), before = i.status; i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
     card_stamp(i);
     const card = t.closest('.item'); card.className = 'item ' + (i.status || '') + (isRecurring(i) ? ' recurring' : '');
     const r = recurInfo(i);
@@ -1285,18 +872,13 @@ document.addEventListener('click', e => {
     card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b.dataset.st === i.status));
     card.querySelector('[data-notebox]').classList.toggle('hidden', !(i.status === 'bad' || i.note));
     if (i.status === 'bad') card.querySelector('[data-note]').focus();
-    refreshSummary(); updateFaultBadge(); maybeOfferSend(); return;
+    refreshSummary(); return;
   }
-  if (t.dataset.allok) { if (!needInspector()) return;
-    const grp = S.containers[cur].items.filter(i => i.group === t.dataset.allok), its = grp.filter(i => i.status !== 'bad'), open = grp.length - its.length;
-    const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); keepScroll(renderDetail);
-    if (open) toast(`⚠️ ${open} תקלות פתוחות בקבוצה לא סומנו – סוגרים כל אחת עם הסבר הטכנאי`);
-    else maybeOfferSend();
-    return; }
+  if (t.dataset.allok) { if (!needInspector()) return; const its = S.containers[cur].items.filter(i => i.group === t.dataset.allok); const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); return keepScroll(renderDetail); }
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
   if (t.id === 'addItem') return openDlg(null);
-  if (t.id === 'resetC') { if (confirm('לאפס את הסטטוסים וההערות במכולה זו?\nמספרים סידוריים יישמרו, ותקלות פתוחות יישארו פתוחות עד סגירה עם הסבר.')) { S.containers[cur].items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
+  if (t.id === 'resetC') { if (confirm('לאפס את כל הסטטוסים וההערות במכולה זו? (מספרים סידוריים יישמרו)')) { S.containers[cur].items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
   if (t.id === 'doPrint') return print();
   if (t.id === 'doCsv') return exportCsv();
   if (t.id === 'doBackup') return download(`גיבוי_בדיקות_5252_${S.meta.date}.json`, JSON.stringify(S, null, 1), 'application/json');
@@ -1313,7 +895,7 @@ document.addEventListener('click', e => {
     return window.SYNC.connect(v);
   }
   if (t.id === 'doLeave') { if (confirm('להתנתק מהצוות? הנתונים יישארו בפלאפון אבל לא יסתנכרנו.')) window.SYNC && window.SYNC.disconnect(); return; }
-  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? הסטטוסים וההערות יאופסו.\nרשימת הרכיבים, מספרים סידוריים ותקלות פתוחות יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
+  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? כל הסטטוסים וההערות יאופסו. רשימת הרכיבים ומספרים סידוריים יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
 });
 
 document.addEventListener('input', e => {
@@ -1323,218 +905,15 @@ document.addEventListener('input', e => {
   else if (t.id === 'mInsp' || t.id === 'cInsp') { S.meta.inspector = t.value.trim(); save(); }
   else if (t.id === 'mDate') { S.meta.date = t.value; save(); }
   else if (t.id === 'mNotes') { S.meta.notes = t.value; save(); }
-  else if (t.id === 'waPhone') { S.meta.waPhone = t.value.trim(); save(); }
 });
-
-/* =================== WhatsApp summary of one container =================== */
-/* 05X-XXXXXXX -> 9725XXXXXXXX (wa.me needs the international form, digits only) */
-function waNumber(raw){ let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; }
-function containerSummary(c){
-  const s = stats(c), L = [];
-  L.push(`📋 סיכום בדיקה – מכולת ${c.name}`);
-  L.push(`בודק: ${c.lastBy || S.meta.inspector || '—'} · ${fmt(c.lastAt) || fmt(new Date().toISOString())}`);
-  L.push(`כשירות: ${s.t ? Math.round(s.ok / s.t * 100) : 0}% · ✅ ${s.ok} תקין · ❌ ${s.bad} לא תקין · ⏳ ${s.t - s.done} לא נבדק`);
-  if (c.corner) L.push(`📡 IP-20: ${c.mast === 'rf' ? 'RF' : 'ניוח'} · קישור ל: ${linkedNames(c).join(', ') || 'אין'}`);
-  const bad = c.items.filter(i => i.status === 'bad');
-  if (bad.length) {
-    L.push('', 'תקלות:');
-    bad.forEach(i => { const r = recurInfo(i);
-      L.push(`${r ? '🔁' : '❌'} ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}${r ? ` (חוזרת – ${r.count} בחודשיים)` : ''}`); });
-  } else if (s.done === s.t) L.push('', '✅ כל הרכיבים תקינים');
-  const fixed = c.items.map(lastFix).filter(e => e && Date.now() - Date.parse(e.at) < DAY);
-  if (fixed.length) { L.push('', 'נסגרו היום:'); c.items.forEach(i => { const e = lastFix(i); if (e && Date.now() - Date.parse(e.at) < DAY) L.push(`🔧 ${i.name}: ${e.fix} (${e.by})`); }); }
-  return L.join('\n');
-}
-const DEFAULT_WA = '0527380860';   // used when the team has not set another number
-function sendContainerWa(c){
-  let num = waNumber(S.meta.waPhone || DEFAULT_WA);
-  if (num.length < 11) {
-    const v = prompt('לאיזה מספר לשלוח את הסיכום? (נשמר לכל הצוות)', S.meta.waPhone || '');
-    if (!v) return;
-    S.meta.waPhone = v.trim(); save(); num = waNumber(v);
-    if (num.length < 11) { toast('מספר הטלפון לא תקין'); return; }
-  }
-  window.open(`https://wa.me/${num}?text=${encodeURIComponent(containerSummary(c))}`, '_blank');
-}
-/* =================== automatic e-mail summary (EmailJS, free plan) ===================
-   Fill the 3 values from emailjs.com. The recipient address lives in the EmailJS template, not here.
-   Mails that fail (no signal) wait in a queue and are sent when the phone is back online. */
-const EMAILJS = { service: '', template: '', key: '' };
-const MAILQ = 'ctr5252_mailq';
-const mailReady = () => EMAILJS.service && EMAILJS.template && EMAILJS.key;
-async function postMail(params){
-  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: params }) });
-  if (!r.ok) throw new Error(r.status + ' ' + await r.text());
-}
-async function flushMail(){
-  if (!mailReady() || !navigator.onLine) return;
-  const q = JSON.parse(localStorage.getItem(MAILQ) || '[]'); if (!q.length) return;
-  const left = [];
-  for (const m of q) { try { await postMail(m); } catch { left.push(m); } }
-  localStorage.setItem(MAILQ, JSON.stringify(left));
-  if (q.length > left.length) toast(`📧 נשלחו ${q.length - left.length} סיכומים במייל`);
-}
-function emailSummary(c){
-  if (!mailReady()) return;
-  const s = stats(c), q = JSON.parse(localStorage.getItem(MAILQ) || '[]');
-  q.push({ subject: `סיכום בדיקה – מכולת ${c.name} – ${s.bad ? s.bad + ' תקלות' : 'תקין'} – ${fmtD(new Date().toISOString())}`,
-    container: c.name, inspector: c.lastBy || S.meta.inspector || '', readiness: (s.t ? Math.round(s.ok / s.t * 100) : 0) + '%', summary: containerSummary(c) });
-  localStorage.setItem(MAILQ, JSON.stringify(q));
-  flushMail();
-}
-addEventListener('online', flushMail);
-setTimeout(flushMail, 4000);
-
-/* when the last part of a container gets marked, offer to send the summary (once per completion) */
-const completeOffered = new Set();
-function maybeOfferSend(){
-  const c = S.containers[cur]; if (!c) return;
-  const s = stats(c);
-  if (s.done < s.t) { completeOffered.delete(c.key); return; }
-  if (completeOffered.has(c.key)) return;
-  completeOffered.add(c.key);
-  emailSummary(c);                      // automatic, no tap needed
-  toast(`✅ <b>בדיקת מכולת ${esc(c.name)} הושלמה</b><br>📲 הקש כאן לשליחת הסיכום בוואטסאפ`, () => sendContainerWa(c));
-}
 
 function card_stamp(i){
   const el = document.querySelector(`[data-stamp="${i.id}"]`);
-  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + fixHTML(i) + histHTML(i);
+  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + histHTML(i);
   const c = S.containers[cur], l = document.getElementById('cLast');
   if (l) l.innerHTML = `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}`;
 }
-/* ---- closing a fault: technician + explanation are required ---- */
-let closing = null;
-function openClose(i){
-  closing = i;
-  const f = document.getElementById('closeForm');
-  f.tech.value = S.meta.inspector || ''; f.fix.value = '';
-  document.getElementById('closeWhat').textContent = `${i.name} – מכולת ${S.containers[cur].name} · פתוחה מ-${fmtD(openSince(i))}`;
-  document.getElementById('closeDlg').showModal();
-}
-document.getElementById('closeDlg').addEventListener('close', () => {
-  const dlg = document.getElementById('closeDlg'), f = document.getElementById('closeForm');
-  const i = closing; closing = null;
-  if (!i || dlg.returnValue !== 'save') return;
-  const tech = f.tech.value.trim(), fix = f.fix.value.trim();
-  if (!tech || !fix) return;
-  if (!S.meta.inspector) S.meta.inspector = tech;
-  i.status = 'ok'; stamp(S.containers[cur], [i], ['bad'], { tech, fix });
-  keepScroll(renderDetail); updateFaultBadge();
-  toast(`✅ <b>התקלה נסגרה</b><br>${esc(i.name)} · ${esc(tech)}`);
-  setTimeout(maybeOfferSend, 2500);
-});
-/* =================== voice (speech-to-text, Hebrew) ===================
-   Uses the phone's built-in speech recognition (Chrome on Android, Safari on iPhone).
-   Say "תקין" or "לא תקין" and then describe the fault, e.g. "לא תקין המסך לא נדלק". */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) document.documentElement.classList.add('no-voice');
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const vEl = id => document.getElementById(id);
-let rec = null, vCancelled = false;
-/* one listening step on the voice screen; shows the words live while the soldier talks */
-function hear(step, question, hint){
-  return new Promise((resolve, reject) => {
-    if (!SR) return reject('unsupported');
-    const dlg = vEl('voiceDlg');
-    vEl('vStep').textContent = step; vEl('vQ').textContent = question; vEl('vHint').textContent = hint || '';
-    vEl('vLive').textContent = 'מקשיב… דבר עכשיו'; vEl('vLive').classList.remove('err'); vEl('vMic').classList.remove('idle');
-    vEl('vDone').textContent = 'סיימתי לדבר';
-    if (!dlg.open) dlg.showModal();
-    let heard = '', done = false;
-    const finish = (fn, v) => { if (done) return; done = true; vEl('vMic').classList.add('idle'); fn(v); };
-    rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); vEl('vLive').textContent = heard || '…'; };
-    rec.onerror = e => finish(reject, e.error);
-    rec.onend = () => { rec = null; vCancelled ? finish(reject, 'aborted') : finish(resolve, heard); };
-    try { rec.start(); } catch { finish(reject, 'start'); }
-  });
-}
-const VOICE_ERR = {
-  'not-allowed': 'אין הרשאה למיקרופון. אשר גישה למיקרופון לאתר הזה בהגדרות הדפדפן ונסה שוב.',
-  'service-not-allowed': 'הדפדפן חוסם את זיהוי הדיבור. פתח את האפליקציה ב-Chrome (אנדרואיד) או ב-Safari (אייפון).',
-  'network': 'זיהוי הדיבור לא זמין: אין אינטרנט, או שהדפדפן הזה לא תומך בו.',
-  'no-speech': 'לא נשמע דיבור. דבר קרוב לפלאפון ונסה שוב.',
-  'audio-capture': 'לא נמצא מיקרופון בפלאפון.',
-  'unsupported': 'הדפדפן הזה לא תומך בזיהוי דיבור. פתח ב-Chrome (אנדרואיד) או ב-Safari (אייפון).',
-  'no-match': 'לא זוהה "תקין" או "לא תקין". נסה שוב.',
-  'start': 'לא ניתן להפעיל את המיקרופון. נסה שוב.',
-};
-function voiceError(err){
-  const dlg = vEl('voiceDlg'); if (!dlg.open) dlg.showModal();
-  vEl('vStep').textContent = '🎤 לא הצליח'; vEl('vQ').textContent = '';
-  vEl('vLive').textContent = VOICE_ERR[err] || ('שגיאה: ' + err); vEl('vLive').classList.add('err'); vEl('vMic').classList.add('idle');
-  vEl('vHint').textContent = 'אפשר תמיד להקליד, או ללחוץ על המיקרופון שבמקלדת של הפלאפון.';
-  vEl('vDone').textContent = 'סגור';
-}
-const closeVoice = () => { const d = vEl('voiceDlg'); if (d.open) d.close(); };
-vEl('vDone').addEventListener('click', () => { if (rec) rec.stop(); else closeVoice(); });
-vEl('vCancel').addEventListener('click', () => { vCancelled = true; if (rec) rec.abort(); closeVoice(); });
-vEl('voiceDlg').addEventListener('cancel', () => { vCancelled = true; if (rec) rec.abort(); });
-
-/* "לא תקין …" / "תקול …" / "שבור …" -> faulty; "תקין …" / "עובד …" -> OK */
-function parseVoice(text){
-  const t = text.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
-  const bad = t.match(/^(לא תקינה?|לא תקין|לא עובדת?|תקולה?|שבורה?|תקלה)\s*(.*)$/);
-  if (bad) return { status: 'bad', rest: /^לא תקי/.test(bad[1]) ? bad[2].trim() : t };   // "שבורה הידית" keeps the whole sentence
-  const ok = t.match(/^(תקינה?|עובדת?|בסדר|תקין)\s*(.*)$/);
-  if (ok) return { status: 'ok', rest: ok[2].trim() };
-  return { status: null, rest: t };
-}
-/* write into this part's fault line */
-function setNote(i, text){
-  i.note = i.note ? i.note + ' ' + text : text; touch(i); save();
-  const inp = document.querySelector(`[data-note="${i.id}"]`);
-  if (inp) { inp.value = i.note; const box = inp.closest('[data-notebox]'); if (box) box.classList.remove('hidden'); }
-}
-/* step 1: "תקין" / "לא תקין"  ->  step 2: what exactly is the fault (or what was fixed) */
-async function voiceMark(i){
-  if (!needInspector()) return;
-  vCancelled = false;
-  try {
-    let v = { status: null };
-    for (let n = 0; n < 2 && !v.status; n++) {
-      const said = await hear(`שלב 1 מתוך 2 · ${i.name}`, 'תקין או לא תקין?', 'אמור: "תקין" או "לא תקין"');
-      v = parseVoice(said);
-      if (!v.status && n === 0) { vEl('vLive').textContent = `נשמע: "${said}" – לא זוהה, נסה שוב`; await sleep(1200); }
-    }
-    if (!v.status) return voiceError('no-match');
-    const card = document.querySelector(`.item[data-id="${i.id}"]`);
-    if (v.status === 'bad') {
-      if (i.status !== 'bad') card.querySelector('.sw [data-st="bad"]').click();
-      let desc = v.rest;
-      if (!desc) { await sleep(300); desc = await hear('שלב 2 מתוך 2 · ' + i.name, 'מהי בדיוק התקלה?', 'לדוגמה: "המסך לא נדלק", "הידית שבורה"'); }
-      closeVoice();
-      if (desc) setNote(i, desc);
-      toast(`🎤 <b>לא תקין</b> – ${esc(i.name)}${desc ? `<br>${esc(desc)}` : ''}`);
-    } else if (i.status === 'bad') {
-      let fix = v.rest;
-      if (!fix) { await sleep(300); fix = await hear('שלב 2 מתוך 2 · סגירת תקלה', 'מה תוקן?', 'הסבר הטכנאי, לדוגמה: "הוחלף ספק כוח"'); }
-      closeVoice(); openClose(i);
-      if (fix) vEl('closeForm').fix.value = fix;
-    } else {
-      closeVoice();
-      if (i.status !== 'ok') card.querySelector('.sw [data-st="ok"]').click();
-      toast(`🎤 <b>תקין</b> – ${esc(i.name)}`);
-    }
-  } catch (err) { if (err !== 'aborted') voiceError(err); }
-}
-async function dictateNote(i){
-  vCancelled = false;
-  try { const t = await hear(i.name, 'תאר את התקלה', 'דבר, והטקסט ייכתב בשורת התקלה'); closeVoice(); if (t) setNote(i, t); }
-  catch (err) { if (err !== 'aborted') voiceError(err); }
-}
-document.addEventListener('click', async e => {
-  if (!e.target.closest('[data-dictatefix]')) return;
-  vCancelled = false;
-  try { const t = await hear('סגירת תקלה', 'מה תוקן?', 'הסבר הטכנאי'); closeVoice();
-    const ta = vEl('closeForm').fix; if (t) ta.value = (ta.value ? ta.value + ' ' : '') + t; }
-  catch (err) { if (err !== 'aborted') voiceError(err); }
-});
-window.parseVoice = parseVoice;
-
-function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); if (window.applyRole) applyRole(); }
+function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
 
 /* =================== live sync UI (Firebase) =================== */
 const TEAM_KEY = 'ctr5252_team';
@@ -1553,9 +932,8 @@ let pendingRender = false;
 const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
 function rerender(){
   if (typing()) { pendingRender = true; return; }
-  const v = ['home','detail','report','faults','dash','search'].find(v => !document.getElementById(v).classList.contains('hidden'));
-  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : v === 'dash' ? renderDash() : v === 'search' ? renderSearchResults() : renderReport());
-  updateFaultBadge();
+  const v = ['home','detail','report'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : renderReport());
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
 document.getElementById('addDlg').addEventListener('close', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
@@ -1695,9 +1073,9 @@ function download(name, content, type){
 function exportCsv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['דוח בדיקות פלגה קלה 5252'], ['בודק אחרון', S.meta.lastBy || S.meta.inspector], ['מועד בדיקה אחרונה', fmt(S.meta.lastAt)], [],
-    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת','הסבר סגירת תקלה']];
+    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת']];
   S.containers.forEach(c => c.items.forEach(i => lines.push([c.name, i.group, i.name, i.hasSN ? i.sn : '',
-    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : '', lastFix(i) ? lastFix(i).fix : ''])));
+    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : ''])));
   download(`דוח_בדיקות_5252_${S.meta.date}.csv`, '﻿' + lines.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -1720,69 +1098,6 @@ document.addEventListener('click', async e => {
   installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderHome();
 });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-
-/* =================== lock screen =================== */
-/* entry code = tomorrow's date as DDMMYYYY (on 03.12.2026 the code is 04122026); asked again every time the app is opened */
-function entryCode(){ const d = new Date(); d.setDate(d.getDate() + 1);
-  return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + d.getFullYear(); }
-const lockEl = document.getElementById('lock');
-document.getElementById('lockEmb').src = EMB_UNIT;
-/* ---- roles: soldier = tomorrow's date, admin / viewer = fixed passwords (stored only as hashes) ---- */
-const ADMIN_H = 'eed63e270e0bacae5935ad71becb1193c501aa376a0e7aef5a8694b8994b3ddd';
-const VIEW_H  = '5d45375cc25050533272047a027b5bde9e2ebd260b9e4915e89247aaea866d6b';
-const ROLE_KEY = 'ctr5252_role';
-let ROLE = sessionStorage.getItem(ROLE_KEY) || 'user';
-async function sha(t){ if (!crypto.subtle) return '';
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-const ROLE_LBL = { admin: '👑 מנהל', user: '🪖 בודק', viewer: '👁️ צופה בלבד' };
-function applyRole(){
-  document.documentElement.dataset.role = ROLE;
-  document.getElementById('roleBadge').textContent = ROLE_LBL[ROLE];
-  if (ROLE === 'viewer') document.querySelectorAll('#detail input, #detail textarea, #report input:not(#teamCode), #report textarea, #closeForm textarea, #closeForm input').forEach(e => { e.readOnly = true; });
-}
-const ADMIN_SEL = '#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,#emb,[data-mast],[data-linkto],[data-linkall]';
-const WRITE_SEL = ADMIN_SEL + ',.sw button,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport,#closeForm [value="save"]';
-/* runs before every other click handler: blocks what this role may not do */
-document.addEventListener('click', e => {
-  if (ROLE === 'admin') return;
-  const t = e.target.closest(ROLE === 'viewer' ? WRITE_SEL : ADMIN_SEL); if (!t) return;
-  e.stopPropagation(); e.preventDefault();
-  toast(ROLE === 'viewer' ? '👁️ מצב צפייה בלבד – אין אפשרות לשנות' : '🔒 שינוי רכיבים והגדרות – למנהל בלבד');
-}, true);
-document.addEventListener('beforeinput', e => {
-  if (ROLE !== 'viewer') return;
-  if (e.target.closest('#lockCode, #sQ, #teamCode, #sFrom, #sTo')) return;
-  e.preventDefault();
-}, true);
-document.getElementById('roleBadge').addEventListener('click', () => {
-  if (!confirm('להחליף משתמש? תתבקש להזין קוד כניסה מחדש.')) return;
-  sessionStorage.removeItem('ctr5252_unlocked'); sessionStorage.removeItem(ROLE_KEY);
-  document.getElementById('lockCode').value = ''; document.getElementById('lockErr').textContent = '';
-  lockEl.classList.remove('hidden'); setTimeout(() => document.getElementById('lockCode').focus(), 200);
-});
-
-async function tryUnlock(){
-  const inp = document.getElementById('lockCode'), v = inp.value.trim();
-  let role = v === entryCode() ? 'user' : null;
-  if (!role) { const h = await sha('pk5252|' + v); role = h === ADMIN_H ? 'admin' : h === VIEW_H ? 'viewer' : null; }
-  if (role) {
-    ROLE = role; sessionStorage.setItem(ROLE_KEY, role); applyRole(); keepScroll(() => {});
-    if (!document.getElementById('detail').classList.contains('hidden')) renderDetail();
-    toast(`${ROLE_LBL[role]} – ברוך הבא`);
-    sessionStorage.setItem('ctr5252_unlocked', entryCode());
-    lockEl.classList.add('hidden'); FLY_START = Date.now();
-    document.querySelectorAll('.side-emb').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
-    if (!document.getElementById('home').classList.contains('hidden')) renderHome();
-  } else {
-    document.getElementById('lockErr').textContent = 'קוד שגוי';
-    lockEl.classList.remove('shake'); void lockEl.offsetWidth; lockEl.classList.add('shake'); inp.select();
-  }
-}
-document.getElementById('lockGo').addEventListener('click', tryUnlock);
-document.getElementById('lockCode').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
-window.applyRole = applyRole; applyRole();
-if (sessionStorage.getItem('ctr5252_unlocked') === entryCode()) lockEl.classList.add('hidden');
-else setTimeout(() => document.getElementById('lockCode').focus(), 300);
 
 syncStatus(localStorage.getItem(TEAM_KEY) ? 'connecting' : 'off');
 show('home');
@@ -1817,7 +1132,7 @@ const J = o => JSON.stringify(o);
 const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
   status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [], ord });
 const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '', name: c.name || '', mast: c.mast || '', links: window.linksDoc(c), cfgAt: c.cfgAt || 0 });
-const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '', waPhone: A.S.meta.waPhone || '' });
+const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
 function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
 const col = n => collection(db, 'teams', team, n);
 const ref = (n, id) => doc(db, 'teams', team, n, id);
@@ -1871,10 +1186,9 @@ function mergeContainers(docs){
 }
 function mergeMeta(x){
   const m = A.S.meta, dirty = syncedM && J(metaDoc()) !== syncedM;
-  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '', waPhone: x.waPhone || '' };
+  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '' };
   if (cloud.lastAt && (!m.lastAt || cloud.lastAt >= m.lastAt)) { m.lastBy = cloud.lastBy; m.lastAt = cloud.lastAt; }
   if (!dirty && (cloud.notes || syncedM)) m.notes = cloud.notes;
-  if (!dirty && cloud.waPhone) m.waPhone = cloud.waPhone;
   syncedM = J(cloud);
   return J(metaDoc()) !== syncedM;
 }
