@@ -128,6 +128,21 @@
   .row{display:flex;align-items:center;gap:8px}
   .item .name{flex:1;font-weight:600;font-size:15px}
   .ico{background:none;border:0;color:var(--mut);font-size:16px;padding:2px 4px}
+  /* voice */
+  .mic{font-size:18px;padding:2px 6px;border-radius:50%}
+  .mic.big{background:rgba(53,182,255,.15);border:1px solid var(--line)}
+  .mic.on{background:#ff4d4f;color:#fff;animation:micPulse 1s infinite}
+  @keyframes micPulse{50%{box-shadow:0 0 0 8px rgba(255,77,79,.25)}}
+  .note-row{display:flex;gap:6px;align-items:center} .note-row input,.note-row textarea{flex:1}
+  .no-voice .mic{display:none}
+  #voiceDlg{width:min(92vw,400px);text-align:center}
+  #voiceDlg .vstep{font-weight:700;font-size:16px;color:var(--acc)}
+  #voiceDlg .vq{font-size:20px;font-weight:700;margin-top:6px}
+  #voiceDlg .vmic{width:84px;height:84px;margin:14px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;
+    background:#ff4d4f;animation:micPulse 1.1s infinite}
+  #voiceDlg .vmic.idle{background:#2b3a48;animation:none}
+  #voiceDlg .vlive{min-height:48px;font-size:17px;padding:8px;border-radius:10px;background:#071827;border:1px solid var(--line)}
+  #voiceDlg .vlive.err{color:#ff9a9b;font-size:15px}
   .sw{display:flex;gap:6px;margin-top:8px}
   .sw button{flex:1;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#0a1c2e;font-size:14px;font-weight:600}
   .sw .o.on{background:var(--ok);border-color:var(--ok);color:#03200f}
@@ -158,7 +173,94 @@
   /* ---------- bottom bar ---------- */
   nav.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;
     padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(4,12,22,.94);border-top:1px solid var(--line)}
-  nav.bar .btn{flex:1;max-width:200px}
+  nav.bar .btn{flex:1;max-width:200px;padding:8px 2px;font-size:12.5px;white-space:nowrap}
+  nav.bar{gap:5px;padding-left:8px;padding-right:8px}
+  /* search & reports */
+  .sform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .sform .full{grid-column:1/-1}
+  .sform select,.sform input{width:100%}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chips button{border:1px solid var(--line);background:#0a1c2e;border-radius:16px;padding:5px 11px;font-size:13px}
+  .chips button.on{background:var(--acc);color:#04121f;border-color:var(--acc)}
+  .ep{border:1px solid var(--line);border-radius:12px;padding:9px;margin-top:8px;background:rgba(4,16,28,.7);display:block;width:100%;text-align:right}
+  .ep.open{border-color:rgba(255,77,79,.7)} .ep.closed{border-color:rgba(46,204,113,.45)}
+  .ep .t{font-weight:700} .ep .m{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45} .ep .fx{font-size:13px;margin-top:4px}
+  .ssum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}
+  .ssum div{border:1px solid var(--line);border-radius:10px;padding:6px 2px} .ssum b{display:block;font-size:20px}
+  mark{background:rgba(255,210,74,.35);color:inherit;border-radius:3px;padding:0 1px}
+  .print-only{display:none}
+  /* commander dashboard: status = color + icon + label, never color alone */
+  .kpi{display:flex;align-items:center;gap:14px}
+  .kpi .big{font-size:54px;font-weight:800;line-height:1}
+  .kpi .big small{font-size:24px}
+  .stack{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;background:#0b2236}
+  .stack i{display:block;height:100%}
+  .s-ok{background:#2ecc71} .s-bad{background:#ff4d4f} .s-un{background:#6b7c8c}
+  .lgd{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .lgd span{display:inline-flex;align-items:center;gap:5px} .lgd b{font-weight:700}
+  .sw8{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .dtile{text-align:right;border:1px solid var(--line);border-inline-start:5px solid #6b7c8c;border-radius:12px;padding:9px;background:rgba(4,16,28,.75)}
+  .dtile.green{border-inline-start-color:#2ecc71} .dtile.red{border-inline-start-color:#ff4d4f}
+  .dtile .nm{font-weight:700;font-size:15px} .dtile .pc{font-size:26px;font-weight:800;margin-top:2px}
+  .dtile .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;margin-top:3px;background:rgba(107,124,140,.25);color:#c9d6e2}
+  .dtile.green .pill{background:rgba(46,204,113,.18);color:#7ef0ad} .dtile.red .pill{background:rgba(255,77,79,.18);color:#ff9a9b}
+  .dtile .stack{height:8px;margin-top:6px} .dtile .m{font-size:11px;color:var(--mut);margin-top:5px;line-height:1.4}
+  nav.bar .btn .cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;margin-inline-start:4px}
+  /* container not checked for 14+ days */
+  .ctr.stale svg{filter:drop-shadow(0 0 3px #ff2d2d) drop-shadow(0 0 10px rgba(255,45,45,.75)) saturate(1.5) hue-rotate(-28deg)}
+  .ctr .stale-l{display:block;font-size:10px;font-weight:700;color:#ff5c5c;text-shadow:0 1px 2px #000}
+  /* closed fault */
+  .fixed{margin-top:8px;padding:8px;border-radius:10px;background:rgba(46,204,113,.1);border:1px solid rgba(46,204,113,.5);font-size:13px;line-height:1.45}
+  /* faults screen */
+  .fcard{display:block;width:100%;text-align:right;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:rgba(4,16,28,.7)}
+  .fcard.open{border-color:rgba(255,77,79,.7)} .fcard.recurring{border-color:#ff8c00}
+  .fcard .t{font-weight:700;font-size:15px} .fcard .m{font-size:12px;color:var(--mut);margin-top:3px}
+  .days{float:left;font-size:12px;font-weight:700;color:#ff5c5c}
+  .barrow{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;background:none;border:0;padding:0;text-align:right}
+  .barrow .lbl{flex:0 0 46%;font-size:13px} .barrow .trk{flex:1;height:14px;background:#0b2236;border-radius:7px;overflow:hidden}
+  .barrow .trk i{display:block;height:100%;background:linear-gradient(90deg,#ff8c00,#ff4d4f)} .barrow .n{flex:0 0 24px;font-weight:700;font-size:13px}
+  /* lock screen */
+  /* roles: only the admin changes parts; the viewer only looks */
+  html[data-role="user"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore),
+  html[data-role="viewer"] :is(#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport){display:none!important}
+  html[data-role="viewer"] :is(.sw button,[data-mast],[data-linkto],[data-linkall]){opacity:.45}
+  /* character: pops in at 100% readiness (happy) or when a container drops below 50% (sad) */
+  #mood{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 78px);z-index:30;width:230px;transform:translate(-50%,140%);
+    transition:transform .55s cubic-bezier(.2,1.4,.4,1);text-align:center;pointer-events:none}
+  #mood.show{transform:translate(-50%,0);pointer-events:auto}
+  #mood .card{position:relative;border-radius:18px;overflow:visible;padding:8px;background:rgba(6,18,31,.92);border:2px solid #2ecc71;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #mood.sad .card{border-color:#ff4d4f}
+  #mood .ph{width:150px;height:200px;margin:0 auto;border-radius:14px;overflow:hidden}
+  #mood img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 90%}
+  #mood.show.happy img{animation:breathe 1.6s ease-in-out infinite, nod .9s ease-in-out .5s 2}
+  #mood.show.sad img{filter:grayscale(1) brightness(.8);animation:slump 1.2s ease-out forwards}
+  @keyframes breathe{50%{transform:scale(1.04)}}
+  @keyframes nod{30%{transform:rotate(-4deg) scale(1.03)}70%{transform:rotate(4deg) scale(1.03)}}
+  @keyframes slump{to{transform:rotate(-6deg) translateY(6px) scale(.97)}}
+  #mood .thumb{position:absolute;font-size:64px;top:40px;inset-inline-end:-26px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+  #mood.show.happy .thumb{animation:wave .7s ease-in-out infinite}
+  #mood.show.sad .thumb{animation:sink 1s ease-in-out infinite}
+  @keyframes wave{50%{transform:rotate(-18deg) translateY(-6px)}}
+  @keyframes sink{50%{transform:translateY(8px)}}
+  #mood .say{margin-top:6px;font-size:22px;font-weight:800}
+  #mood.happy .say{color:#7ef0ad} #mood.sad .say{color:#ff9a9b}
+  #mood .sub2{font-size:12px;color:var(--mut)}
+  #mood .conf{position:absolute;inset:0;pointer-events:none}
+  #mood .conf i{position:absolute;top:30%;width:8px;height:12px;border-radius:2px;opacity:0;animation:conf 1.4s ease-out forwards}
+  @keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(540deg)}}
+  @media (prefers-reduced-motion:reduce){#mood *{animation:none!important}}
+  #simOv{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+  #simOv.hidden{display:none} #simOv iframe{flex:1;border:0;width:100%}
+  #simOv .simbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;background:#0a1c2e;border-bottom:1px solid var(--line)}
+  #simOv .simbar b{flex:1;font-size:15px}
+  #toast{z-index:60!important} #mood{z-index:60!important}
+  .lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    background:radial-gradient(circle at 50% 35%,rgba(20,60,95,.96),rgba(4,12,22,.98));padding:24px;text-align:center}
+  .lock img{width:110px;filter:drop-shadow(0 0 14px rgba(255,60,40,.5))}
+  .lock h2{margin:0;font-size:20px} .lock input{max-width:240px;text-align:center;font-size:24px;letter-spacing:4px;direction:ltr}
+  .lock .btn{min-width:160px;font-size:16px} .lock.hidden{display:none}
+  .lock.shake input{animation:shake .4s} @keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 
   /* ---------- report ---------- */
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -176,6 +278,9 @@
 
   @media print{
     #bin,nav.bar,header.top,.noprint{display:none!important}
+    .print-only{display:block!important}
+    .ep{border:1px solid #999!important;background:#fff!important;break-inside:avoid} .ep .m{color:#333!important}
+    .ssum div{border-color:#999} mark{background:#ffe58a}
     body,html{background:#fff;color:#000}
     .app{padding:0}
     .panel{background:#fff;border:0;max-width:none}
@@ -194,6 +299,7 @@
     <div class="hmid">
       <h1 id="hdr">פלגה קלה 5252</h1>
       <button class="sync-st" id="syncSt" data-go="report">⚪ לא מסונכרן</button>
+      <button class="sync-st" id="roleBadge" title="החלפת משתמש"></button>
       <button class="btn sm hidden" id="backBtn">→ חזרה</button>
     </div>
     <img class="side-emb l" id="embL" alt="סמל חיל התקשוב">
@@ -202,16 +308,63 @@
   <section id="home"></section>
   <section id="detail" class="hidden"></section>
   <section id="report" class="hidden"></section>
+  <section id="faults" class="hidden"></section>
+  <section id="dash" class="hidden"></section>
+  <section id="search" class="hidden"></section>
 </div>
 
 <nav class="bar">
   <button class="btn" data-go="home">🏠 מכולות</button>
-  <button class="btn pri" data-go="report">📄 מסמך בדיקה</button>
+  <button class="btn" data-go="dash">📊 לוח</button>
+  <button class="btn" data-go="faults" id="navFaults">🛠️ תקלות</button>
+  <button class="btn" data-go="search">🔍 חיפוש</button>
+  <button class="btn pri" data-go="report">📄 דוח</button>
 </nav>
 
 <input type="file" id="embFile" accept="image/*" class="hidden">
 <input type="file" id="jsonFile" accept="application/json,.json" class="hidden">
 <input type="file" id="importFile" accept="application/json,.json,text/plain,*/*" multiple class="hidden">
+
+<dialog id="voiceDlg">
+  <div class="vstep" id="vStep"></div>
+  <div class="vq" id="vQ"></div>
+  <div class="vmic" id="vMic">🎤</div>
+  <div class="vlive" id="vLive"></div>
+  <div class="sub" id="vHint" style="margin-top:6px"></div>
+  <div class="acts" style="justify-content:center">
+    <button class="btn pri" id="vDone">סיימתי לדבר</button>
+    <button class="btn" id="vCancel">ביטול</button>
+  </div>
+</dialog>
+
+<dialog id="closeDlg">
+  <form method="dialog" id="closeForm">
+    <h3 style="margin-top:0">✅ סגירת תקלה</h3>
+    <div class="sub" id="closeWhat"></div>
+    <div class="f"><label>שם הטכנאי</label><input name="tech" required autocomplete="off"></div>
+    <div class="f"><label>הסבר הטכנאי – מה נעשה כדי לתקן</label><div class="note-row"><textarea name="fix" rows="3" required minlength="3" placeholder="לדוגמה: הוחלף ספק כוח, נבדק – עובד"></textarea><button type="button" class="ico mic" data-dictatefix="1" title="הקלטת הסבר" aria-label="הקלטת הסבר">🎤</button></div></div>
+    <div class="acts">
+      <button class="btn pri" value="save">סגור תקלה</button>
+      <button class="btn" value="cancel" formnovalidate>ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="simOv" class="hidden"><div class="simbar"><b id="simTitle"></b><button class="btn sm" id="simClose">✕ סגור</button></div></div>
+
+<div id="mood" role="status" aria-live="polite"><div class="card">
+  <div class="conf" id="moodConf"></div>
+  <div class="ph"><img id="moodImg" alt=""></div><div class="thumb" id="moodThumb"></div>
+  <div class="say" id="moodSay"></div><div class="sub2" id="moodSub"></div></div></div>
+
+<div class="lock" id="lock">
+  <img id="lockEmb" alt="">
+  <h2>דוח בדיקות פלגה קלה 5252</h2>
+  <div class="sub">הזן קוד כניסה</div>
+  <input id="lockCode" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••••••">
+  <button class="btn pri" id="lockGo">כניסה</button>
+  <div class="sub" id="lockErr" style="color:#ff5c5c;min-height:18px"></div>
+</div>
 
 <dialog id="addDlg">
   <form method="dialog" id="addForm">
@@ -365,12 +518,14 @@ S.containers.forEach(c => {
     }
   }
   if (c.corner && !c.links) { c.links = {}; (HUB_TARGETS[c.key] || []).forEach(k => { c.links[k] = !!c.link; }); }
+  delete c.link;   // old single switch, replaced by per-container links
   if (c.key === 'cleft') {
     if (c.name === 'מכולה שמאלית') c.name = '275';
     if (c.link === undefined) c.link = false;
     if (!has('נקודת חיבור סיבים')) addToGroup(c, it('סיבים','נקודת חיבור סיבים (ODF)'));
     [...FIBERS_275].forEach(n => { if (!has('סיב למכולת ' + n)) addToGroup(c, it('סיבים','סיב למכולת ' + n)); });
   }
+  if (!has('שלימות תיבת חיבורים')) addToGroup(c, it('חשמל','שלימות תיבת חיבורים חיצונית'));
   /* grounding, ladders (2 for two-door containers), AVENA8 wheel */
   if (!has('הארקה')) addToGroup(c, it('חשמל','הארקה קיימת ותקינה'));
   const twoDoors = c.doors.filter(d => 'LCR'.includes(d)).length >= 2;
@@ -403,7 +558,8 @@ const histKey = e => e.at + '|' + e.s;
 function pruneHist(h){ const cut = Date.now() - 365 * DAY; return h.filter(e => Date.parse(e.at) >= cut).sort((a, b) => a.at < b.at ? -1 : 1).slice(-60); }
 function unionHist(a, b){ const m = new Map(); [...(a || []), ...(b || [])].forEach(e => m.set(histKey(e), e)); return pruneHist([...m.values()]); }
 window.unionHist = unionHist;
-function addHist(i, prevStatus){
+function addHist(i, prevStatus, extra){
+  if (extra && extra.fix) { (i.hist || (i.hist = [])).push({ s: i.status, at: i.at, by: i.by, fix: extra.fix }); i.hist = pruneHist(i.hist); return; }
   const h = i.hist || (i.hist = []), last = h[h.length - 1], now = Date.now();
   const quick = last && last.by === i.by && now - Date.parse(last.at) < 10 * 60 * 1000 && last.s === prevStatus;
   if (!i.status) { if (quick) h.pop(); }                       // un-marked right away = mistake, forget it
@@ -431,13 +587,29 @@ const isRecurring = i => !!recurInfo(i);
 function recurHTML(i){
   const r = recurInfo(i); if (!r) return '';
   return `<div class="recur">🔁 <b>תקלה חוזרת</b> – ${r.count} תקלות בחודשיים האחרונים.<br>
-    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}</div>`;
+    תקלה קודמת: ${fmtD(r.prev.at)}${r.prev.by ? ` (${esc(r.prev.by)})` : ''} · סומן תקין: ${fmtD(r.fixed.at)}${r.fixed.by ? ` (${esc(r.fixed.by)})` : ''}
+    ${r.fixed.fix ? `<br>🔧 הטיפול הקודם: ${esc(r.fixed.fix)}` : ''}</div>`;
 }
 function histHTML(i){
   const h = (i.hist || []).slice().reverse();
-  if (h.length < 2) return '';
+  if (!h.length) return '';
   return `<details class="hist"><summary>היסטוריית בדיקות (${h.length})</summary><ul style="margin:4px 0;padding-inline-start:18px">
-    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}</li>`).join('')}</ul></details>`;
+    ${h.slice(0, 12).map(e => `<li>${e.s === 'bad' ? '❌' : '✅'} ${fmt(e.at)}${e.by ? ' · ' + esc(e.by) : ''}${e.fix ? `<br>🔧 ${esc(e.fix)}` : ''}</li>`).join('')}</ul></details>`;
+}
+/* last closure of a part that is OK now */
+function lastFix(i){ const e = (i.hist || []).slice(-1)[0]; return i.status === 'ok' && e && e.s === 'ok' && e.fix ? e : null; }
+function fixHTML(i){ const e = lastFix(i); return e ? `<div class="fixed">🔧 התקלה נסגרה ע"י <b>${esc(e.by)}</b> · ${fmt(e.at)}<br>${esc(e.fix)}</div>` : ''; }
+/* the current fault started at the first "bad" of the latest run of "bad" checks */
+function openSince(i){
+  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1); let start = null;
+  for (let k = h.length - 1; k >= 0 && h[k].s === 'bad'; k--) start = h[k];
+  return start ? start.at : i.at;
+}
+function faultCount(i){ let n = 0, prev = ''; (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1).forEach(e => { if (e.s === 'bad' && prev !== 'bad') n++; prev = e.s; }); return n; }
+const daysSince = iso => iso ? Math.floor((Date.now() - Date.parse(iso)) / DAY) : null;
+function updateFaultBadge(){
+  const n = S.containers.reduce((a, c) => a + c.items.filter(i => i.status === 'bad').length, 0);
+  const b = document.getElementById('navFaults'); if (b) b.innerHTML = `🛠️ תקלות${n ? `<span class="cnt">${n}</span>` : ''}`;
 }
 function allRecurring(){
   const out = [];
@@ -466,10 +638,10 @@ window.notifyRecurring = list => {
 };
 window.recurringIds = () => new Set(allRecurring().map(x => x.i.id));
 
-function stamp(c, items, prev){
+function stamp(c, items, prev, extra){
   const now = new Date().toISOString();
-  items.forEach((i, k) => { i.by = i.status ? S.meta.inspector : ''; i.at = i.status ? now : ''; touch(i);
-    addHist(i, prev ? prev[k] : undefined); });
+  items.forEach((i, k) => { i.by = i.status ? ((extra && extra.tech) || S.meta.inspector) : ''; i.at = i.status ? now : ''; touch(i);
+    addHist(i, prev ? prev[k] : undefined, extra); });
   c.lastBy = S.meta.inspector; c.lastAt = now;
   S.meta.lastBy = S.meta.inspector; S.meta.lastAt = now; S.meta.date = now.slice(0,10);
   save();
@@ -521,16 +693,12 @@ function containerSVG(features, opt){
 }
 const cornerOpt = c => c.corner ? { side: c.corner, mast: c.mast, label: c.name.length <= 4 ? esc(c.name) : '' } : undefined;
 
-/* default emblem placeholder (tap to replace with real unit emblem image) */
-const defaultEmblem = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c8fd6"/><stop offset="1" stop-color="#0d3f66"/></linearGradient></defs>
-  <path d="M50 6 L88 20 V50 C88 72 70 88 50 95 C30 88 12 72 12 50 V20 Z" fill="url(#eg)" stroke="#9fe3ff" stroke-width="3"/>
-  <path d="M55 18 L36 52 H50 L42 80 L66 42 H52 Z" fill="#ffd24a" opacity=".9"/>
-  <text x="50" y="62" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30" fill="#fff" stroke="#0d3f66" stroke-width="1">52</text>
-</svg>`;
+
 
 /* =================== HOME =================== */
-const FLY_START = Date.now(), FLY_MS = 2000;
+const STALE_DAYS = 14;
+const isStale = c => { const d = daysSince(c.lastAt); return d === null || d > STALE_DAYS; };
+let FLY_START = Date.now(); const FLY_MS = 2000;
 function flyState(){
   const t = Date.now() - FLY_START;
   if (t > FLY_MS + 200) return { cls: '', emb: '', ring: '' };
@@ -540,19 +708,21 @@ function renderHome(){
   const fly = flyState();
   const el = document.getElementById('home');
   const tag = c => {
+    const d = daysSince(c.lastAt), stale = isStale(c);
+    const staleL = stale ? `<span class="stale-l">⚠️ ${d === null ? 'טרם נבדקה' : `לא נבדקה ${d} ימים`}</span>` : '';
     const s = stats(c), cls = s.bad ? 'bad' : (s.done === s.t ? 'ok' : '');
     const rc = c.items.filter(isRecurring).length;
     const lbl = (rc ? '🔁 ' : '') + (s.bad ? `${s.bad} לא תקין` : `${s.done}/${s.t}`);
-    return `<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
+    return `${staleL}<span class="nm">${esc(c.name)}</span><span class="st ${cls}">${lbl}</span>${c.lastBy ? `<span class="lb">${esc(c.lastBy)} · ${fmtD(c.lastAt)}</span>` : ''}`;
   };
   const ringList = S.containers.map((c, i) => ({ c, i })).filter(x => !x.c.corner), n = ringList.length;
   const ring = ringList.map(({ c, i }, k) => {
     const a = (k / n) * Math.PI * 2 - Math.PI / 2, r = 36;
     const x = 50 + r * Math.cos(a), y = 50 + r * Math.sin(a);
-    return `<button class="ctr" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
+    return `<button class="ctr${isStale(c) ? ' stale' : ''}" style="left:${x}%;top:${y}%" data-open="${i}">${containerSVG(c.doors)}${tag(c)}</button>`;
   }).join('');
   const corners = S.containers.map((c, i) => c.corner ?
-    `<button class="ctr corner ${c.corner}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
+    `<button class="ctr corner ${c.corner}${isStale(c) ? ' stale' : ''}" data-open="${i}">${containerSVG(c.doors, cornerOpt(c))}${tag(c)}</button>` : '').join('');
   el.innerHTML = `<div class="field"><svg class="cables"></svg><div class="stage">${ring}
       <div class="center ${fly.cls}" style="${fly.ring}">
         <div class="emb ${fly.cls}" id="emb" title="הקש להחלפת סמל" style="${fly.emb}"><img src="${S.meta.emblem || EMB_UNIT}" alt="סמל יחידה"></div>
@@ -705,14 +875,15 @@ function planMivtzaim(c){
 function itemHTML(i){
   return `<div class="item ${i.status||''}${isRecurring(i) ? ' recurring' : ''}" data-id="${i.id}">
     <div class="row"><span class="name">${esc(i.name)}</span>
+      <button class="ico mic big" data-voice="${i.id}" title="סימון בקול: אמור תקין או לא תקין ואת התקלה" aria-label="סימון בקול">🎤</button>
       <button class="ico" data-edit="${i.id}" title="עריכה">✏️</button>
       <button class="ico" data-del="${i.id}" title="מחיקה">🗑️</button></div>
     ${i.hasSN ? `<div class="f"><label>S/N</label><input class="sn" data-sn="${i.id}" value="${esc(i.sn)}" placeholder="מספר סידורי" autocomplete="off"></div>` : ''}
     <div class="sw"><button class="o ${i.status==='ok'?'on':''}" data-st="ok" data-i="${i.id}">✔ תקין</button>
       <button class="b ${i.status==='bad'?'on':''}" data-st="bad" data-i="${i.id}">✖ לא תקין</button></div>
     <div class="f ${i.status==='bad'||i.note?'':'hidden'}" data-notebox="${i.id}"><label>הערה / תיאור תקלה</label>
-      <input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה"></div>
-    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${histHTML(i)}</div>
+      <div class="note-row"><input data-note="${i.id}" value="${esc(i.note)}" placeholder="פרט את התקלה – או הקלט 🎤"><button class="ico mic" data-dictate="${i.id}" title="הקלטת תיאור התקלה" aria-label="הקלטת תיאור התקלה">🎤</button></div></div>
+    <div class="stamp" data-stamp="${i.id}">${i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : ''}${recurHTML(i)}${fixHTML(i)}${histHTML(i)}</div>
   </div>`;
 }
 
@@ -731,6 +902,7 @@ function ipPanel(c){
   if (!c.corner) return '';
   return `<div class="ip"><h3>📡 סרגון IP-20</h3>
     <div class="sub">סוג חיבור – RF: התורן מורם 2 חוליות עם צלחת IP-20 · ניוח: התורן למטה, בלי צלחת</div>
+    <div class="acts" style="margin:6px 0 8px"><button class="btn pri" data-sim="1">🧊 הדמיית תיבה – סימון ופתיחת תקלות</button></div>
     <div class="seg"><button data-mast="rf" class="${c.mast === 'rf' ? 'on' : ''}">RF</button><button data-mast="niuach" class="${c.mast !== 'rf' ? 'on' : ''}">ניוח</button></div>
     <div class="sub" style="margin-top:10px">קישור סיבים – בחר לאילו מכולות יש קישור מ-${esc(c.name)}. רק להן תוצג כבילה.</div>
     ${(HUB_TARGETS[c.key] || []).map(k => { const t = S.containers.find(x => x.key === k); const on = !!(c.links || {})[k];
@@ -756,7 +928,8 @@ function renderDetail(){
       ${groups.map(g => `<div class="grp" data-g="${esc(g)}"><h3><span>${esc(g)}</span>
           <button class="btn sm" data-allok="${esc(g)}">הכל תקין</button></h3>
           ${c.items.filter(i => i.group === g).map(itemHTML).join('')}</div>`).join('')}
-      <div class="acts"><button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
+      <div class="acts"><button class="btn pri" id="sendWa">📲 סיום בדיקה – שלח סיכום בוואטסאפ</button>
+        <button class="btn" id="resetC">איפוס סטטוסים במכולה</button></div>
     </div>`;
 }
 
@@ -769,9 +942,9 @@ function renderReport(){
     return `<h3 style="margin:16px 0 6px">מכולת ${esc(c.name)} <span class="sub">(${s.ok} תקין · ${s.bad} לא תקין · ${s.t - s.done} לא נבדק)</span></h3>
       <div class="stamp" style="margin:0 0 6px">בודק אחרון: ${c.lastBy ? `<b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}` : '—'}</div>
       ${c.corner ? `<div class="stamp" style="margin:0 0 6px">📡 סרגון IP-20: <b>${c.mast === 'rf' ? 'RF – תורן מורם' : 'ניוח – תורן למטה'}</b> · קישור ל: <b>${linkedNames(c).join(', ') || 'אין'}</b></div>` : ''}
-      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th></tr></thead><tbody>
+      <div class="tw"><table><thead><tr><th>מיקום</th><th>רכיב</th><th>S/N</th><th>מצב</th><th>הערה</th><th>נבדק ע"י</th><th>מועד</th><th>סגירת תקלה</th></tr></thead><tbody>
       ${c.items.map(i => `<tr><td>${esc(i.group)}</td><td>${esc(i.name)}</td><td class="sn">${i.hasSN ? esc(i.sn) || '—' : ''}</td>
-        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td></tr>`).join('')}
+        <td class="${i.status||''}${isRecurring(i) ? ' recurring' : ''}">${i.status === 'ok' ? 'תקין' : i.status === 'bad' ? (isRecurring(i) ? `לא תקין 🔁 חוזרת (${recurInfo(i).count})` : 'לא תקין') : 'לא נבדק'}</td><td>${esc(i.note)}</td><td>${esc(i.by)}</td><td>${fmt(i.at)}</td><td>${lastFix(i) ? '🔧 ' + esc(lastFix(i).fix) : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
   }).join('');
   document.getElementById('report').innerHTML = `
@@ -787,6 +960,11 @@ function renderReport(){
       <div class="sum"><span>סה"כ רכיבים: <b>${tot.t}</b></span><span>תקין: <b class="ok">${tot.ok}</b></span>
         <span>לא תקין: <b class="bad">${tot.bad}</b></span><span>לא נבדק: <b>${tot.t - tot.ok - tot.bad}</b></span></div>
       <div class="share noprint" id="syncBox">${syncHTML()}</div>
+      <div class="share noprint">
+        <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">📲 סיכום בדיקה בוואטסאפ</h3>
+        <p class="sub" style="margin:0 0 8px">בסיום בדיקת מכולה נפתח וואטסאפ לשיחה עם המספר הזה, עם הסיכום מוכן לשליחה. ההגדרה משותפת לכל הצוות.</p>
+        <input id="waPhone" inputmode="tel" placeholder="ברירת מחדל: 0527380860" value="${esc(S.meta.waPhone || '')}" autocomplete="off" style="direction:ltr;text-align:left">
+      </div>
       <div class="share noprint">
         <h3 style="margin:0 0 4px;font-size:15px;color:var(--acc)">שליחה וקליטה של דוחות</h3>
         <p class="sub" style="margin:0 0 8px">החייל שולח את הדוח בוואטסאפ, והמפקד קולט אותו לאפליקציה שלו.</p>
@@ -808,14 +986,278 @@ function renderReport(){
     </div>`;
 }
 
+/* =================== SEARCH & REPORTS (up to one year back) =================== */
+const SRCH = { q: '', c: 'all', days: 365, from: '', to: '', mode: 'faults' };
+const CHIPS = ['מחשב', 'מסך', 'טלוויזיה', 'מתג', 'מזגן', 'חשמל', 'סיב', 'סרגון', 'דלת', 'שולחן'];
+const isoDay = d => d.toISOString().slice(0, 10);
+function srchRange(){
+  const now = new Date(), yearAgo = new Date(Date.now() - 365 * DAY);
+  if (SRCH.days === 'custom') {
+    let from = SRCH.from ? new Date(SRCH.from + 'T00:00:00') : yearAgo, to = SRCH.to ? new Date(SRCH.to + 'T23:59:59') : now;
+    if (from < yearAgo) from = yearAgo;
+    return { from, to };
+  }
+  return { from: new Date(Date.now() - SRCH.days * DAY), to: now };
+}
+const lc = t => String(t || '').toLowerCase();
+const words = () => lc(SRCH.q).split(/\s+/).filter(Boolean);
+const matches = (hay, ws) => { const h = lc(hay); return ws.every(w => h.includes(w)); };
+function hi(text){
+  let out = esc(text); const ws = words(); if (!ws.length) return out;
+  ws.forEach(w => { const re = new RegExp('(' + esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); out = out.replace(re, '<mark>$1</mark>'); });
+  return out;
+}
+/* fault episodes from a part's history: opened (first "bad") -> closed (next "ok", with the technician's explanation) */
+function episodes(i){
+  const h = (i.hist || []).slice().sort((a, b) => a.at < b.at ? -1 : 1), out = []; let ep = null;
+  h.forEach(e => {
+    if (e.s === 'bad' && !ep) ep = { start: e.at, by: e.by };
+    else if (e.s === 'ok' && ep) { ep.end = e.at; ep.tech = e.by; ep.fix = e.fix || ''; out.push(ep); ep = null; }
+  });
+  if (ep) { ep.open = true; ep.note = i.note || ''; out.push(ep); }
+  return out;
+}
+function searchResults(){
+  const { from, to } = srchRange(), ws = words(), res = [];
+  S.containers.forEach((c, ci) => {
+    if (SRCH.c !== 'all' && c.key !== SRCH.c) return;
+    c.items.forEach(i => {
+      const base = [c.name, i.group, i.name, i.sn].join(' ');
+      if (SRCH.mode === 'faults') episodes(i).forEach(ep => {
+        const t = new Date(ep.start);
+        if (t < from || t > to) return;
+        if (!matches([base, ep.by, ep.tech, ep.fix, ep.note].join(' '), ws)) return;
+        res.push({ kind: 'ep', c, ci, i, ep, at: ep.start });
+      });
+      else if (SRCH.mode === 'events') (i.hist || []).forEach(e => {
+        const t = new Date(e.at);
+        if (t < from || t > to) return;
+        if (!matches([base, e.by, e.fix, e.s === 'bad' ? 'לא תקין ' + (i.note || '') : 'תקין'].join(' '), ws)) return;
+        res.push({ kind: 'ev', c, ci, i, e, at: e.at });
+      });
+      else if (matches([base, i.note, i.by].join(' '), ws)) res.push({ kind: 'part', c, ci, i, at: i.at || '' });
+    });
+  });
+  return res.sort((a, b) => a.at < b.at ? 1 : -1);
+}
+function srchFilterText(){
+  const { from, to } = srchRange();
+  const cn = SRCH.c === 'all' ? 'כל המכולות' : 'מכולת ' + ((S.containers.find(c => c.key === SRCH.c) || {}).name || '');
+  const mode = { faults: 'תקלות', events: 'כל הבדיקות', parts: 'רכיבים (מצב נוכחי)' }[SRCH.mode];
+  return `${mode} · ${cn}${SRCH.q ? ` · חיפוש: "${SRCH.q}"` : ''} · מ-${fmtD(from.toISOString())} עד ${fmtD(to.toISOString())}`;
+}
+function renderSearch(){
+  const yearAgo = isoDay(new Date(Date.now() - 365 * DAY)), today = isoDay(new Date());
+  document.getElementById('search').innerHTML = `
+    <div class="panel noprint">
+      <h2>🔍 חיפוש והפקת דוחות</h2>
+      <div class="sub">חיפוש חופשי בשם רכיב, מכולה, S/N, תיאור תקלה, הסבר טכנאי או שם בודק – עד שנה אחורה</div>
+      <div class="sform">
+        <input class="full" id="sQ" placeholder="🔍 לדוגמה: מחשב, מסך גלקסיה, FOC123, נורה…" value="${esc(SRCH.q)}" autocomplete="off">
+        <select id="sC"><option value="all">כל המכולות</option>${S.containers.map(c => `<option value="${c.key}" ${SRCH.c === c.key ? 'selected' : ''}>מכולת ${esc(c.name)}</option>`).join('')}</select>
+        <select id="sD">${[[30, 'חודש אחרון'], [90, '3 חודשים'], [180, 'חצי שנה'], [365, 'שנה אחרונה'], ['custom', 'טווח תאריכים…']].map(([v, l]) => `<option value="${v}" ${String(SRCH.days) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        ${SRCH.days === 'custom' ? `<input type="date" id="sFrom" min="${yearAgo}" max="${today}" value="${SRCH.from}"><input type="date" id="sTo" min="${yearAgo}" max="${today}" value="${SRCH.to}">` : ''}
+        <select id="sM" class="full">${[['faults', 'תקלות – נפתחה / נסגרה / הסבר טכנאי'], ['events', 'כל הבדיקות (תקין ולא תקין)'], ['parts', 'רכיבים – מצב נוכחי ו-S/N']].map(([v, l]) => `<option value="${v}" ${SRCH.mode === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      </div>
+      <div class="chips">${CHIPS.map(w => `<button data-chip="${w}" class="${lc(SRCH.q) === w ? 'on' : ''}">${w}</button>`).join('')}</div>
+    </div>
+    <div id="sRes"></div>`;
+  renderSearchResults();
+}
+function renderSearchResults(){
+  const res = searchResults(), box = document.getElementById('sRes'); if (!box) return;
+  const eps = res.filter(r => r.kind === 'ep'), open = eps.filter(r => r.ep.open).length;
+  const parts = new Set(res.map(r => r.i.id)).size;
+  const dur = eps.filter(r => r.ep.end).map(r => (Date.parse(r.ep.end) - Date.parse(r.ep.start)) / DAY);
+  const avg = dur.length ? (dur.reduce((a, b) => a + b, 0) / dur.length) : null;
+  const card = r => {
+    if (r.kind === 'ep') { const ep = r.ep, days = Math.max(0, Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY));
+      return `<button class="ep ${ep.open ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${ep.open ? '❌' : '✅'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}</div>
+        <div class="m">נפתחה ${fmt(ep.start)}${ep.by ? ` · ${hi(ep.by)}` : ''}${ep.open ? ` · <b style="color:#ff5c5c">פתוחה ${days} ימים</b>` : ` · נסגרה ${fmt(ep.end)} (${days} ימים)`}</div>
+        ${ep.open && ep.note ? `<div class="fx">📝 ${hi(ep.note)}</div>` : ''}
+        ${ep.fix ? `<div class="fx">🔧 ${hi(ep.tech || '')}: ${hi(ep.fix)}</div>` : ''}</button>`; }
+    if (r.kind === 'ev') return `<button class="ep ${r.e.s === 'bad' ? 'open' : 'closed'}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${r.e.s === 'bad' ? '❌ לא תקין' : '✅ תקין'} – ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${fmt(r.e.at)}${r.e.by ? ` · ${hi(r.e.by)}` : ''}</div>${r.e.fix ? `<div class="fx">🔧 ${hi(r.e.fix)}</div>` : ''}</button>`;
+    return `<button class="ep ${r.i.status === 'bad' ? 'open' : r.i.status === 'ok' ? 'closed' : ''}" data-recur="${r.ci}|${r.i.id}">
+        <div class="t">${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${hi(r.i.name)} <span class="sub">· מכולת ${hi(r.c.name)}</span></div>
+        <div class="m">${hi(r.i.group)}${r.i.sn ? ` · S/N ${hi(r.i.sn)}` : ''}${r.i.by ? ` · נבדק ע"י ${hi(r.i.by)} ${fmtD(r.i.at)}` : ''}</div>
+        ${r.i.note ? `<div class="fx">📝 ${hi(r.i.note)}</div>` : ''}</button>`;
+  };
+  box.innerHTML = `
+    <div class="panel">
+      <div class="print-only"><div class="rep-head"><img src="${EMB_UNIT}" alt=""><h2>דוח תקלות – פלגה קלה 5252</h2><img src="${EMB_TIKSHUV}" alt=""></div>
+        <p>הופק: ${fmt(new Date().toISOString())}${S.meta.inspector ? ` · ע"י ${esc(S.meta.inspector)}` : ''}</p></div>
+      <div class="sub">${esc(srchFilterText())}</div>
+      <div class="ssum">
+        <div><b>${res.length}</b>${SRCH.mode === 'faults' ? 'תקלות' : SRCH.mode === 'events' ? 'בדיקות' : 'רכיבים'}</div>
+        <div><b>${parts}</b>רכיבים</div>
+        <div><b style="color:#ff5c5c">${SRCH.mode === 'faults' ? open : res.filter(r => (r.e ? r.e.s : r.i.status) === 'bad').length}</b>${SRCH.mode === 'faults' ? 'פתוחות' : 'לא תקין'}</div>
+        <div><b>${avg === null ? '—' : avg.toFixed(1)}</b>ימי טיפול (ממוצע)</div>
+      </div>
+      <div class="acts noprint">
+        <button class="btn pri" id="sPrint">🖨️ הפק דוח / PDF</button>
+        <button class="btn" id="sCsv">📊 אקסל</button>
+        <button class="btn" id="sWa">💬 וואטסאפ</button>
+      </div>
+      ${res.length ? res.slice(0, 300).map(card).join('') + (res.length > 300 ? `<p class="sub">מוצגות 300 תוצאות ראשונות מתוך ${res.length} – הדוח באקסל כולל את כולן</p>` : '')
+        : '<p class="sub" style="margin-top:12px">לא נמצאו תוצאות. נסה מילה אחרת, מכולה אחרת או טווח ארוך יותר.</p>'}
+    </div>`;
+}
+function searchCsv(){
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, res = searchResults();
+  const head = [['דוח חיפוש – פלגה קלה 5252'], [srchFilterText()], ['הופק', fmt(new Date().toISOString())], []];
+  const rows = SRCH.mode === 'faults'
+    ? [['מכולה','מיקום','רכיב','S/N','נפתחה','נפתחה ע"י','סטטוס','נסגרה','טכנאי','הסבר סגירה','ימי טיפול','תיאור תקלה'],
+       ...res.map(r => { const ep = r.ep; return [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(ep.start), ep.by, ep.open ? 'פתוחה' : 'נסגרה', fmt(ep.end), ep.tech, ep.fix,
+         Math.round(((ep.end ? Date.parse(ep.end) : Date.now()) - Date.parse(ep.start)) / DAY), ep.note]; })]
+    : SRCH.mode === 'events'
+    ? [['מכולה','מיקום','רכיב','S/N','מועד','מצב','בודק','הסבר טכנאי'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, fmt(r.e.at), r.e.s === 'bad' ? 'לא תקין' : 'תקין', r.e.by, r.e.fix])]
+    : [['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד'], ...res.map(r => [r.c.name, r.i.group, r.i.name, r.i.sn, stName(r.i.status), r.i.note, r.i.by, fmt(r.i.at)])];
+  download(`דוח_חיפוש_5252_${isoDay(new Date())}.csv`, '﻿' + [...head, ...rows].map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+async function searchShare(){
+  const res = searchResults(), L = ['🔍 דוח חיפוש – פלגה קלה 5252', srchFilterText(), `סה"כ: ${res.length}`, ''];
+  res.slice(0, 40).forEach(r => {
+    if (r.kind === 'ep') L.push(`${r.ep.open ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.ep.start)}${r.ep.open ? ' (פתוחה)' : ` → ${fmtD(r.ep.end)}${r.ep.fix ? ': ' + r.ep.fix : ''}`}`);
+    else if (r.kind === 'ev') L.push(`${r.e.s === 'bad' ? '❌' : '✅'} ${r.c.name} – ${r.i.name} | ${fmtD(r.e.at)} ${r.e.by || ''}`);
+    else L.push(`${r.i.status === 'bad' ? '❌' : r.i.status === 'ok' ? '✅' : '⏳'} ${r.c.name} – ${r.i.name}${r.i.sn ? ' [' + r.i.sn + ']' : ''}`);
+  });
+  if (res.length > 40) L.push(`… ועוד ${res.length - 40}`);
+  const text = L.join('\n');
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+}
+let srchTimer = null;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'sQ') return;
+  SRCH.q = e.target.value; clearTimeout(srchTimer); srchTimer = setTimeout(() => {
+    renderSearchResults(); document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); }, 200);
+});
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'sC') { SRCH.c = e.target.value; renderSearchResults(); }
+  else if (id === 'sM') { SRCH.mode = e.target.value; renderSearchResults(); }
+  else if (id === 'sD') { SRCH.days = e.target.value === 'custom' ? 'custom' : +e.target.value; renderSearch(); }
+  else if (id === 'sFrom') { SRCH.from = e.target.value; renderSearchResults(); }
+  else if (id === 'sTo') { SRCH.to = e.target.value; renderSearchResults(); }
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-chip], #sPrint, #sCsv, #sWa'); if (!t) return;
+  if (t.dataset.chip) { SRCH.q = lc(SRCH.q) === t.dataset.chip ? '' : t.dataset.chip; document.getElementById('sQ').value = SRCH.q;
+    document.querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', lc(SRCH.q) === b.dataset.chip)); renderSearchResults(); }
+  else if (t.id === 'sPrint') print();
+  else if (t.id === 'sCsv') searchCsv();
+  else if (t.id === 'sWa') searchShare();
+});
+
+/* =================== COMMANDER DASHBOARD =================== */
+/* readiness = parts marked OK out of all parts (unchecked parts are not counted as ready) */
+function contStatus(c){ const s = stats(c); return s.bad ? 'red' : (s.t && s.ok === s.t ? 'green' : 'grey'); }
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+function stackBar(ok, bad, un){
+  const t = ok + bad + un || 1;
+  return `<div class="stack" role="img" aria-label="תקין ${ok}, לא תקין ${bad}, לא נבדק ${un}">${[[ok,'s-ok'],[bad,'s-bad'],[un,'s-un']].filter(x => x[0]).map(x => `<i class="${x[1]}" style="width:${x[0] / t * 100}%"></i>`).join('')}</div>`;
+}
+function renderDash(){
+  let T = 0, O = 0, B = 0;
+  S.containers.forEach(c => { const s = stats(c); T += s.t; O += s.ok; B += s.bad; });
+  const U = T - O - B;
+  const cs = S.containers.map((c, ci) => ({ c, ci, st: contStatus(c), s: stats(c) }));
+  const n = k => cs.filter(x => x.st === k).length;
+  const order = { red: 0, grey: 1, green: 2 };
+  const LBL = { green: '✅ כשירה', red: '❌ תקלות', grey: '⏳ לא נבדקה במלואה' };
+  document.getElementById('dash').innerHTML = `
+    <div class="panel">
+      <h2>📊 לוח מפקד</h2>
+      <div class="kpi">
+        <div class="big">${pct(O, T)}<small>%</small></div>
+        <div><b>כשירות כוללת</b><div class="sub">${O} מתוך ${T} רכיבים תקינים<br>רכיב שלא נבדק לא נחשב כשיר</div></div>
+      </div>
+      ${stackBar(O, B, U)}
+      <div class="lgd"><span><i class="sw8 s-ok"></i>✅ תקין <b>${O}</b></span><span><i class="sw8 s-bad"></i>❌ לא תקין <b>${B}</b></span><span><i class="sw8 s-un"></i>⏳ לא נבדק <b>${U}</b></span></div>
+      <div class="lgd" style="margin-top:12px"><span>מכולות:</span><span>✅ כשירות <b>${n('green')}</b></span><span>❌ עם תקלות <b>${n('red')}</b></span><span>⏳ חלקית <b>${n('grey')}</b></span></div>
+    </div>
+    <div class="panel">
+      <h2 style="font-size:16px">מצב לפי מכולה</h2>
+      <div class="sub">תקלות קודם · הקש על מכולה לפתיחה</div>
+      <div class="dgrid">
+        ${cs.slice().sort((a, b) => order[a.st] - order[b.st] || pct(a.s.ok, a.s.t) - pct(b.s.ok, b.s.t)).map(({ c, ci, st, s }) => {
+          const d = daysSince(c.lastAt), rec = c.items.filter(isRecurring).length;
+          return `<button class="dtile ${st}" data-open="${ci}">
+            <div class="nm">${esc(c.name)}</div>
+            <span class="pill">${st === 'red' ? `❌ ${s.bad} תקלות` : LBL[st]}</span>
+            <div class="pc">${pct(s.ok, s.t)}%</div>
+            ${stackBar(s.ok, s.bad, s.t - s.done)}
+            <div class="m">${s.ok}/${s.t} תקינים${rec ? ` · 🔁 ${rec} חוזרות` : ''}<br>${d === null ? '⚠️ טרם נבדקה' : `${isStale(c) ? '⚠️ ' : ''}נבדקה לפני ${d} ימים`}</div>
+          </button>`; }).join('')}
+      </div>
+    </div>`;
+}
+
+/* =================== FAULTS SCREEN =================== */
+function renderFaults(){
+  const all = [];
+  S.containers.forEach((c, ci) => c.items.forEach(i => all.push({ c, ci, i })));
+  const open = all.filter(x => x.i.status === 'bad').map(x => ({ ...x, since: openSince(x.i) })).sort((a, b) => (a.since || '') < (b.since || '') ? -1 : 1);
+  const top = all.map(x => ({ ...x, n: faultCount(x.i) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+  const max = top.length ? top[0].n : 1;
+  const closed = [];
+  all.forEach(x => (x.i.hist || []).forEach(e => { if (e.fix) closed.push({ ...x, e }); }));
+  closed.sort((a, b) => a.e.at < b.e.at ? 1 : -1);
+  const stale = S.containers.map((c, ci) => ({ c, ci, d: daysSince(c.lastAt) })).filter(x => isStale(x.c));
+  document.getElementById('faults').innerHTML = `
+    <div class="panel">
+      <h2>🛠️ תקלות פתוחות (${open.length})</h2>
+      <div class="sub">מהישנה לחדשה · הקש לפתיחת הרכיב ולסגירה עם הסבר הטכנאי</div>
+      ${open.length ? open.map(x => { const d = daysSince(x.since), r = recurInfo(x.i);
+        return `<button class="fcard open${r ? ' recurring' : ''}" data-recur="${x.ci}|${x.i.id}">
+          <span class="days">${d === null ? '' : d === 0 ? 'היום' : `${d} ימים`}</span>
+          <div class="t">${r ? '🔁 ' : '❌ '}${esc(x.i.name)}</div>
+          <div class="m">מכולת ${esc(x.c.name)} · ${esc(x.i.group)}${x.i.sn ? ` · S/N ${esc(x.i.sn)}` : ''}</div>
+          <div class="m">נפתחה ${fmt(x.since)}${x.i.by ? ` · ${esc(x.i.by)}` : ''}${x.i.note ? ` · ${esc(x.i.note)}` : ''}</div>
+          ${r ? `<div class="m" style="color:#ffb347">תקלה חוזרת – ${r.count} בחודשיים</div>` : ''}</button>`; }).join('')
+        : '<p class="sub">✅ אין תקלות פתוחות</p>'}
+    </div>
+    <div class="panel">
+      <h2>📈 רכיבים שמתקלקלים הכי הרבה</h2>
+      <div class="sub">לפי היסטוריית הבדיקות של השנה האחרונה</div>
+      ${top.length ? top.map(x => `<button class="barrow" data-recur="${x.ci}|${x.i.id}">
+          <span class="lbl">${esc(x.i.name)}<br><span class="sub">${esc(x.c.name)}</span></span>
+          <span class="trk"><i style="width:${x.n / max * 100}%"></i></span><span class="n">${x.n}</span></button>`).join('')
+        : '<p class="sub">עוד אין היסטוריית תקלות</p>'}
+    </div>
+    <div class="panel">
+      <h2>🔧 תקלות שנסגרו לאחרונה</h2>
+      ${closed.length ? closed.slice(0, 15).map(x => `<button class="fcard" data-recur="${x.ci}|${x.i.id}">
+          <div class="t">✅ ${esc(x.i.name)} <span class="sub">· מכולת ${esc(x.c.name)}</span></div>
+          <div class="m">${fmt(x.e.at)} · ${esc(x.e.by || '')}</div>
+          <div class="m" style="color:var(--txt)">🔧 ${esc(x.e.fix)}</div></button>`).join('')
+        : '<p class="sub">עוד לא נסגרו תקלות עם הסבר</p>'}
+    </div>
+    <div class="panel">
+      <h2>⚠️ מכולות שלא נבדקו מעל ${STALE_DAYS} יום (${stale.length})</h2>
+      ${stale.length ? stale.map(x => `<button class="fcard open" data-open="${x.ci}"><div class="t">${esc(x.c.name)}</div>
+          <div class="m">${x.d === null ? 'טרם נבדקה' : `בדיקה אחרונה לפני ${x.d} ימים · ${fmtD(x.c.lastAt)}`}</div></button>`).join('')
+        : '<p class="sub">✅ כל המכולות נבדקו בשבועיים האחרונים</p>'}
+    </div>`;
+}
+
 /* =================== navigation =================== */
 function show(view){
-  ['home','detail','report'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
+  ['home','detail','report','faults','dash','search'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== view));
   document.getElementById('backBtn').classList.toggle('hidden', view === 'home');
-  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : 'פלגה קלה 5252';
+  document.getElementById('hdr').textContent = view === 'detail' ? 'בדיקת מכולה' : view === 'report' ? 'מסמך בדיקה' : view === 'faults' ? 'תקלות' : view === 'dash' ? 'לוח מפקד' : view === 'search' ? 'חיפוש ודוחות' : 'פלגה קלה 5252';
   if (view === 'home') renderHome();
   if (view === 'detail') renderDetail();
   if (view === 'report') renderReport();
+  if (view === 'faults') renderFaults();
+  if (view === 'dash') renderDash();
+  if (view === 'search') renderSearch();
+  updateFaultBadge();
+  if (window.applyRole) applyRole();
   scrollTo(0, 0);
 }
 const find = iid => S.containers[cur].items.find(i => i.id === iid);
@@ -832,7 +1274,7 @@ document.addEventListener('click', e => {
     const sv = document.querySelector('#detail .front svg');
     if (sv) { sv.classList.toggle('mast-up', c.mast === 'rf'); sv.classList.toggle('mast-down', c.mast !== 'rf'); }
     document.querySelectorAll('[data-mast]').forEach(b => b.classList.toggle('on', b.dataset.mast === c.mast));
-    return;
+    sendSimState(); return;
   }
   if (t.dataset.linkto || t.dataset.linkall) {
     /* inside 266/275 the hub is the open container; inside a target container the hub is named on the button */
@@ -859,9 +1301,18 @@ document.addEventListener('click', e => {
     if (g) { g.scrollIntoView({block:'start'}); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash'); }
     return;
   }
+  if (t.id === 'sendWa') return sendContainerWa(S.containers[cur]);
+  if (t.dataset.sim) return openSim(S.containers[cur]);
+  if (t.dataset.voice) return voiceMark(find(t.dataset.voice));
+  if (t.dataset.dictate) return dictateNote(find(t.dataset.dictate));
   if (t.dataset.st) {
     if (!needInspector()) return;
-    const i = find(t.dataset.i), before = i.status; i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
+    const i = find(t.dataset.i), before = i.status, pBefore = readiness(S.containers[cur]);
+    if (before === 'bad' && t.dataset.st === 'ok') return openClose(i);
+    if (before === 'bad' && t.dataset.st === 'bad') {
+      const last = (i.hist || []).slice(-1)[0];
+      if (!last || Date.now() - Date.parse(last.at) > 10 * 60 * 1000) { toast('🔒 תקלה פתוחה נסגרת רק דרך <b>תקין</b> עם הסבר הטכנאי'); return; }
+    } i.status = i.status === t.dataset.st ? null : t.dataset.st; stamp(S.containers[cur], [i], [before]);
     card_stamp(i);
     const card = t.closest('.item'); card.className = 'item ' + (i.status || '') + (isRecurring(i) ? ' recurring' : '');
     const r = recurInfo(i);
@@ -872,13 +1323,19 @@ document.addEventListener('click', e => {
     card.querySelectorAll('.sw button').forEach(b => b.classList.toggle('on', b.dataset.st === i.status));
     card.querySelector('[data-notebox]').classList.toggle('hidden', !(i.status === 'bad' || i.note));
     if (i.status === 'bad') card.querySelector('[data-note]').focus();
-    refreshSummary(); return;
+    refreshSummary(); updateFaultBadge(); checkMood(S.containers[cur], pBefore); maybeOfferSend(); return;
   }
-  if (t.dataset.allok) { if (!needInspector()) return; const its = S.containers[cur].items.filter(i => i.group === t.dataset.allok); const prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); return keepScroll(renderDetail); }
+  if (t.dataset.allok) { if (!needInspector()) return;
+    const grp = S.containers[cur].items.filter(i => i.group === t.dataset.allok), its = grp.filter(i => i.status !== 'bad'), open = grp.length - its.length;
+    const pB = readiness(S.containers[cur]), prev = its.map(i => i.status); its.forEach(i => i.status = 'ok'); stamp(S.containers[cur], its, prev); keepScroll(renderDetail);
+    checkMood(S.containers[cur], pB);
+    if (open) toast(`⚠️ ${open} תקלות פתוחות בקבוצה לא סומנו – סוגרים כל אחת עם הסבר הטכנאי`);
+    else maybeOfferSend();
+    return; }
   if (t.dataset.del) { const i = find(t.dataset.del); if (confirm(`למחוק את "${i.name}"?`)) { const c = S.containers[cur]; c.items = c.items.filter(x => x !== i); save(); keepScroll(renderDetail); } return; }
   if (t.dataset.edit) return openDlg(find(t.dataset.edit));
   if (t.id === 'addItem') return openDlg(null);
-  if (t.id === 'resetC') { if (confirm('לאפס את כל הסטטוסים וההערות במכולה זו? (מספרים סידוריים יישמרו)')) { S.containers[cur].items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
+  if (t.id === 'resetC') { if (confirm('לאפס את הסטטוסים וההערות במכולה זו?\nמספרים סידוריים יישמרו, ותקלות פתוחות יישארו פתוחות עד סגירה עם הסבר.')) { S.containers[cur].items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); }); save(); renderDetail(); } return; }
   if (t.id === 'doPrint') return print();
   if (t.id === 'doCsv') return exportCsv();
   if (t.id === 'doBackup') return download(`גיבוי_בדיקות_5252_${S.meta.date}.json`, JSON.stringify(S, null, 1), 'application/json');
@@ -895,7 +1352,7 @@ document.addEventListener('click', e => {
     return window.SYNC.connect(v);
   }
   if (t.id === 'doLeave') { if (confirm('להתנתק מהצוות? הנתונים יישארו בפלאפון אבל לא יסתנכרנו.')) window.SYNC && window.SYNC.disconnect(); return; }
-  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? כל הסטטוסים וההערות יאופסו. רשימת הרכיבים ומספרים סידוריים יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
+  if (t.id === 'doNew') { if (confirm('להתחיל בדיקה חדשה? הסטטוסים וההערות יאופסו.\nרשימת הרכיבים, מספרים סידוריים ותקלות פתוחות יישמרו.\nמומלץ לגבות קודם.')) { S.containers.forEach(c => c.items.forEach(i => { if (i.status === 'bad') return; i.status = null; i.note = ''; i.by = ''; i.at = ''; touch(i); })); S.meta.date = new Date().toISOString().slice(0,10); S.meta.notes = ''; save(); renderReport(); } return; }
 });
 
 document.addEventListener('input', e => {
@@ -905,15 +1362,316 @@ document.addEventListener('input', e => {
   else if (t.id === 'mInsp' || t.id === 'cInsp') { S.meta.inspector = t.value.trim(); save(); }
   else if (t.id === 'mDate') { S.meta.date = t.value; save(); }
   else if (t.id === 'mNotes') { S.meta.notes = t.value; save(); }
+  else if (t.id === 'waPhone') { S.meta.waPhone = t.value.trim(); save(); }
+});
+
+/* =================== WhatsApp summary of one container =================== */
+/* 05X-XXXXXXX -> 9725XXXXXXXX (wa.me needs the international form, digits only) */
+function waNumber(raw){ let d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; }
+function containerSummary(c){
+  const s = stats(c), L = [];
+  L.push(`📋 סיכום בדיקה – מכולת ${c.name}`);
+  L.push(`בודק: ${c.lastBy || S.meta.inspector || '—'} · ${fmt(c.lastAt) || fmt(new Date().toISOString())}`);
+  L.push(`כשירות: ${s.t ? Math.round(s.ok / s.t * 100) : 0}% · ✅ ${s.ok} תקין · ❌ ${s.bad} לא תקין · ⏳ ${s.t - s.done} לא נבדק`);
+  if (c.corner) L.push(`📡 IP-20: ${c.mast === 'rf' ? 'RF' : 'ניוח'} · קישור ל: ${linkedNames(c).join(', ') || 'אין'}`);
+  const bad = c.items.filter(i => i.status === 'bad');
+  if (bad.length) {
+    L.push('', 'תקלות:');
+    bad.forEach(i => { const r = recurInfo(i);
+      L.push(`${r ? '🔁' : '❌'} ${i.group} – ${i.name}${i.sn ? ` [S/N ${i.sn}]` : ''}${i.note ? `: ${i.note}` : ''}${r ? ` (חוזרת – ${r.count} בחודשיים)` : ''}`); });
+  } else if (s.done === s.t) L.push('', '✅ כל הרכיבים תקינים');
+  const fixed = c.items.map(lastFix).filter(e => e && Date.now() - Date.parse(e.at) < DAY);
+  if (fixed.length) { L.push('', 'נסגרו היום:'); c.items.forEach(i => { const e = lastFix(i); if (e && Date.now() - Date.parse(e.at) < DAY) L.push(`🔧 ${i.name}: ${e.fix} (${e.by})`); }); }
+  return L.join('\n');
+}
+const DEFAULT_WA = '0527380860';   // used when the team has not set another number
+function sendContainerWa(c){
+  let num = waNumber(S.meta.waPhone || DEFAULT_WA);
+  if (num.length < 11) {
+    const v = prompt('לאיזה מספר לשלוח את הסיכום? (נשמר לכל הצוות)', S.meta.waPhone || '');
+    if (!v) return;
+    S.meta.waPhone = v.trim(); save(); num = waNumber(v);
+    if (num.length < 11) { toast('מספר הטלפון לא תקין'); return; }
+  }
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(containerSummary(c))}`, '_blank');
+}
+/* =================== automatic e-mail summary (EmailJS, free plan) ===================
+   Fill the 3 values from emailjs.com. The recipient address lives in the EmailJS template, not here.
+   Mails that fail (no signal) wait in a queue and are sent when the phone is back online. */
+const EMAILJS = { service: '', template: '', key: '' };
+const MAILQ = 'ctr5252_mailq';
+const mailReady = () => EMAILJS.service && EMAILJS.template && EMAILJS.key;
+async function postMail(params){
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ service_id: EMAILJS.service, template_id: EMAILJS.template, user_id: EMAILJS.key, template_params: params }) });
+  if (!r.ok) throw new Error(r.status + ' ' + await r.text());
+}
+async function flushMail(){
+  if (!mailReady() || !navigator.onLine) return;
+  const q = JSON.parse(localStorage.getItem(MAILQ) || '[]'); if (!q.length) return;
+  const left = [];
+  for (const m of q) { try { await postMail(m); } catch { left.push(m); } }
+  localStorage.setItem(MAILQ, JSON.stringify(left));
+  if (q.length > left.length) toast(`📧 נשלחו ${q.length - left.length} סיכומים במייל`);
+}
+function emailSummary(c){
+  if (!mailReady()) return;
+  const s = stats(c), q = JSON.parse(localStorage.getItem(MAILQ) || '[]');
+  q.push({ subject: `סיכום בדיקה – מכולת ${c.name} – ${s.bad ? s.bad + ' תקלות' : 'תקין'} – ${fmtD(new Date().toISOString())}`,
+    container: c.name, inspector: c.lastBy || S.meta.inspector || '', readiness: (s.t ? Math.round(s.ok / s.t * 100) : 0) + '%', summary: containerSummary(c) });
+  localStorage.setItem(MAILQ, JSON.stringify(q));
+  flushMail();
+}
+addEventListener('online', flushMail);
+setTimeout(flushMail, 4000);
+
+/* when the last part of a container gets marked, offer to send the summary (once per completion) */
+const completeOffered = new Set();
+function maybeOfferSend(){
+  const c = S.containers[cur]; if (!c) return;
+  const s = stats(c);
+  if (s.done < s.t) { completeOffered.delete(c.key); return; }
+  if (completeOffered.has(c.key)) return;
+  completeOffered.add(c.key);
+  emailSummary(c);                      // automatic, no tap needed
+  toast(`✅ <b>בדיקת מכולת ${esc(c.name)} הושלמה</b><br>📲 הקש כאן לשליחת הסיכום בוואטסאפ`, () => sendContainerWa(c));
+}
+
+/* =================== character (happy / sad) =================== */
+const MOOD_IMG = 'data:image/jpeg;base64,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';
+/* voice clips: put data:audio/... URIs here when the two recordings arrive */
+const MOOD_VOICE = { happy: '', sad: '' };
+const readiness = c => { const s = stats(c); return s.t ? Math.round(s.ok / s.t * 100) : 0; };
+let moodTimer = null;
+function showMood(kind, c){
+  const el = document.getElementById('mood');
+  document.getElementById('moodImg').src = MOOD_IMG;
+  el.className = kind;
+  document.getElementById('moodThumb').textContent = kind === 'happy' ? '👍' : '👎';
+  document.getElementById('moodSay').textContent = kind === 'happy' ? 'אֵיזֶה כֵּיף!' : 'אֵיזֶה בָּאסָה...';
+  document.getElementById('moodSub').textContent = kind === 'happy' ? `מכולת ${c.name} – 100% כשירות` : `מכולת ${c.name} – ירדה מתחת ל-50% (${readiness(c)}%)`;
+  const conf = document.getElementById('moodConf'); conf.innerHTML = '';
+  if (kind === 'happy') conf.innerHTML = Array.from({ length: 24 }, (_, k) =>
+    `<i style="left:50%;background:${['#2ecc71','#ffd400','#35b6ff','#ff6fd8'][k % 4]};--dx:${Math.round(Math.cos(k) * 140)}px;--dy:${Math.round(-60 - Math.abs(Math.sin(k * 1.7)) * 160)}px;animation-delay:${(k % 6) * 40}ms"></i>`).join('');
+  void el.offsetWidth; el.classList.add('show');
+  if (MOOD_VOICE[kind]) { try { new Audio(MOOD_VOICE[kind]).play().catch(() => {}); } catch {} }
+  if (navigator.vibrate) navigator.vibrate(kind === 'happy' ? [60, 60, 60] : [300]);
+  clearTimeout(moodTimer); moodTimer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+document.getElementById('mood').addEventListener('click', () => document.getElementById('mood').classList.remove('show'));
+/* only on a change the user just made in this container (never on load, sync or reset) */
+function checkMood(c, before){
+  const after = readiness(c);
+  if (after === 100 && before < 100) showMood('happy', c);
+  else if (before >= 50 && after < 50) showMood('sad', c);
+}
+
+/* =================== 3D shelter simulation (266 / 275 only) =================== */
+const SIM_HTML = "<!DOCTYPE html>\n<html lang=\"he\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>הדמיית תיבה 6 מ׳<\/title>\n<meta name=\"claude:search\" content=\"הדמיה תלת־ממדית אינטראקטיבית של תיבה (שלטר) באורך 6 מטר עם עמדות מפעיל, מסכים, ארונות תקשורת 19 אינץ׳, לוח חשמל ואנטנות. אפשר לסובב, לעבור בין מבט חיצוני, חתך ומבט על, ולהקיש על כל פריט ציוד כדי לראות פרטים. 3D shelter / container mockup.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link href=\"https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap\" rel=\"stylesheet\">\n<style>\n/* VOICE: מעשי, טכני, שקט — כמו שרטוט הנדסי של מתקן אמיתי\n   IDEA: התיבה עצמה על משטח הסדנה, עם חתך שאפשר לפתוח\n   PICTURE: המודל התלת־ממדי ממלא את כל המסך\n   COLOUR and TYPE: חול־בז׳ של התיבה, פחם כהה לממשק, כתום־בטיחות לבחירה; Heebo\n   LAYOUT: קנבס מלא, כותרת קטנה למעלה, סרגל מבטים וכרטיס מידע למטה */\n:root{color-scheme:light dark;--ui:#1c2127;--ui2:#2a3139;--ink:#f3efe4;--mut:#aab2ba;--sand:#cfc3a2;--acc:#e8742b}\n*{box-sizing:border-box;min-width:0}\nhtml,body{margin:0;height:100%;overflow:hidden;background:#d7dadc;font:15px/1.45 Heebo,Arial,sans-serif;color:var(--ink)}\nbutton{font:inherit;color:inherit;cursor:pointer}\nbutton:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n<\/style>\n<\/head>\n<body>\n<style>\n#stage{position:fixed;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}\n.top{position:fixed;top:0;inset-inline:0;padding:12px 16px 26px;background:linear-gradient(#1c2127ee,#1c212700);pointer-events:none}\n.top h1{margin:0;font-size:19px;font-weight:800;letter-spacing:0}.top p{margin:2px 0 0;font-size:13px;color:var(--mut)}\n#load{position:fixed;inset:0;display:grid;place-items:center;color:#333;font-weight:600}\n<\/style>\n<div id=\"stage\"><\/div>\n<div id=\"load\">טוען מודל…<\/div>\n<header class=\"top\"><h1>תיבה 6 מ׳ — הדמיה תלת־ממדית<\/h1><p>גררו לסיבוב · צביטה לזום · הקישו על פריט לפרטים<\/p><\/header>\n\n<style>\n.dock{position:fixed;bottom:0;inset-inline:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--ui);display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px #0004}\n.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.row::-webkit-scrollbar{display:none}\n.b{flex:none;min-height:44px;padding:0 14px;border:1px solid #3a434d;border-radius:10px;background:var(--ui2);font-size:15px;white-space:nowrap}\n.b.on{background:var(--sand);color:#1c2127;border-color:var(--sand);font-weight:600}\n.tg{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--ui2);flex:none;white-space:nowrap}\n.tg input{width:18px;height:18px;accent-color:var(--acc)}\n.note{margin:0;font-size:12px;color:var(--mut)}\n#card{position:fixed;inset-inline:10px;bottom:150px;max-width:420px;margin-inline-start:auto;background:#fffdf7;color:#1c2127;border-radius:14px;padding:14px 16px 14px 48px;box-shadow:0 10px 30px #0005;border-inline-start:5px solid var(--acc)}\n#card b{display:block;font-size:17px}#card p{margin:4px 0 0;font-size:14.5px}\n#cs{margin-top:8px;font-weight:700;font-size:14px}#cs.ok{color:#0a7a3c}#cs.bad{color:#c01818}\n#mk{margin-top:8px}#cn{width:100%;font:inherit;padding:8px;border:1px solid #c9c3b3;border-radius:8px;background:#fff;color:#111}\n.mkb{display:flex;gap:6px;margin-top:6px}.mkb button{flex:1;min-height:42px;border:0;border-radius:9px;font-weight:700;color:#fff}\n#mOk{background:#1f9d55}#mBad{background:#d23b3b}#card.viewer #mk{display:none}\n#cx{position:absolute;left:6px;top:6px;width:40px;height:40px;border:0;background:none;font-size:18px;color:#555}\n#list{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(340px,88vw);background:var(--ui);padding:16px;overflow:auto;box-shadow:-10px 0 30px #0006;z-index:5}\n#list h2{margin:0 0 10px;font-size:18px}#list .it{display:block;width:100%;text-align:start;min-height:44px;padding:8px 12px;margin-bottom:6px;border:1px solid #3a434d;border-radius:10px;background:var(--ui2)}\n#list .it small{display:block;color:var(--mut);font-size:12.5px}\n#lx{float:left;width:40px;height:40px;border:0;background:none;font-size:18px}\n[hidden]{display:none!important}\n<\/style>\n<section id=\"card\" hidden><button id=\"cx\" aria-label=\"סגור\">✕<\/button><b id=\"ct\"><\/b><p id=\"cd\"><\/p>\n<div id=\"cs\"><\/div><div id=\"mk\"><input id=\"cn\" placeholder=\"תיאור התקלה (לא חובה)\"><div class=\"mkb\"><button id=\"mOk\">✔ תקין<\/button><button id=\"mBad\">✖ לא תקין<\/button><\/div><\/div><\/section>\n<aside id=\"list\" hidden><button id=\"lx\" aria-label=\"סגור\">✕<\/button><h2>רשימת ציוד<\/h2><div id=\"li\"><\/div><\/aside>\n<nav class=\"dock\">\n  <div class=\"row\" id=\"views\">\n    <button class=\"b on\" data-v=\"ext\">מבט חיצוני<\/button>\n    <button class=\"b\" data-v=\"cut\">חתך פנימי<\/button>\n    <button class=\"b\" data-v=\"top\">מבט על<\/button>\n    <button class=\"b\" data-v=\"door\">מהדלת פנימה<\/button>\n    <button class=\"b\" data-v=\"desk\">עמדות<\/button>\n    <button class=\"b\" data-v=\"racks\">מסדים<\/button>\n    <button class=\"b\" data-v=\"power\">חשמל ו־UPS<\/button>\n    <button class=\"b\" data-v=\"truck\">טטרה<\/button>\n  <\/div>\n  <div class=\"row\" id=\"mastRow\"><button class=\"b\" id=\"mUp\">⬆️ הרם תורן (RF)<\/button><button class=\"b\" id=\"mDn\">⬇️ הורד תורן (ניוח)<\/button><button class=\"b\" id=\"tOn\">🚛 על הטטרה<\/button><button class=\"b\" id=\"tOff\">⬇️ על הקרקע<\/button><label class=\"tg\">מס׳ טטרה<input id=\"tNum\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"000\" style=\"width:58px;font:inherit;padding:4px;border-radius:6px;border:1px solid #3a434d;background:#111;color:#fff;text-align:center\"><\/label><\/div>\n  <div class=\"row\">\n    <label class=\"tg\"><input type=\"checkbox\" id=\"tRoof\" checked>גג<\/label>\n    <label class=\"tg\"><input type=\"checkbox\" id=\"tSide\" checked>קיר צד<\/label>\n    <label class=\"tg\"><input type=\"checkbox\" id=\"tSpin\">סיבוב אוטומטי<\/label>\n    <button class=\"b\" id=\"openList\">רשימת ציוד<\/button>\n  <\/div>\n  <p class=\"note\">לפי התמונות והשרטוטים: הדלת בקיר הקצה, העמדות לאורך הקיר השמאלי, ארון החשמל/UPS מול העמדות, מחיצת ויטרינה, ושלושה מסדים לפי טבלת המסדים (נתבי ISR 4431, מתגי 9300, ובח.ר MX204 ו־9300X). המסכים והאוזניות הם השלמה. מידות: תיבה 5.0 מ׳ + משטח ברזל 1.0 מ׳ (סה״כ 6.0 מ׳) × 2.44 × 2.4 מ׳.<\/p>\n<\/nav>\n\n<script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script>\n<script src=\"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js\"><\/script>\n<script>\n{\nconst L=5,W=2.44,IH=2.2,T=0.05,WI=W/2-T; // WI = inner half-width\nconst $=s=>document.querySelector(s);\nconst stage=$('#stage');\nconst scene=new THREE.Scene();scene.background=new THREE.Color(0xd7dadc);scene.fog=new THREE.Fog(0xd7dadc,18,40);\nconst cam=new THREE.PerspectiveCamera(50,1,0.05,100);\nconst R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;\nstage.appendChild(R.domElement);\nconst ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*.495;ctl.minDistance=.3;ctl.maxDistance=20;\nscene.add(new THREE.HemisphereLight(0xffffff,0x7a7266,.6));\nconst sun=new THREE.DirectionalLight(0xffffff,.65);sun.position.set(6,10,7);scene.add(sun);\nconst fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(-6,4,-5);scene.add(fill);\n\nconst mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.08},o));\nconst C={sand:mat(0xcbbf9c),sandD:mat(0xb3a682),lining:mat(0xeeeae0),floor:mat(0x8c8e8b,{roughness:.95}),steel:mat(0xb7bdc2,{metalness:.45,roughness:.45}),\n dark:mat(0x2a2f35),blue:mat(0x4a7aa3,{metalness:.3,roughness:.45}),desk:mat(0xdfe2e2),cab:mat(0xd2d6d8),black:mat(0x141618,{roughness:.4}),\n glass:mat(0x34495a,{roughness:.12,metalness:.6}),curtain:mat(0x23262e,{roughness:1}),red:mat(0xc21d26),chair:mat(0x30343b),\n lamp:new THREE.MeshBasicMaterial({color:0xfffbf0}),board:mat(0xd9d4c4),olive:mat(0x5c6450)};\nfunction box(w,h,d,m,x,y,z,p=scene){const g=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);g.position.set(x,y+h/2,z);p.add(g);return g}\nfunction cyl(r,h,m,x,y,z,p=scene,seg=16){const g=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);g.position.set(x,y+h/2,z);p.add(g);return g}\nfunction beam(a,b,t,m,p){const v=b.clone().sub(a);const g=new THREE.Mesh(new THREE.BoxGeometry(t,t,v.length()),m);g.position.copy(a).addScaledVector(v,.5);g.lookAt(b);p.add(g);return g}\nfunction frm(x,y,z,w,h,t,m,p){box(w,t,.025,m,x,y,z,p);box(w,t,.025,m,x,y+h-t,z,p);box(t,h,.025,m,x-w/2+t/2,y,z,p);box(t,h,.025,m,x+w/2-t/2,y,z,p)}\nconst grp=(p=scene)=>{const g=new THREE.Group();p.add(g);return g};\nconst cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};\nconst ln=(x,a,b,c,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()};\n\n/* ---------- textures: equipment faces with blinking LEDs ---------- */\nconst blinkers=[];\nfunction mk(w,h,fn,o={}){const c=cv(w,h),b=cv(w,h),e=cv(w,h),x=c.getContext('2d'),bx=b.getContext('2d'),ex=e.getContext('2d');\n bx.fillStyle='#000';bx.fillRect(0,0,w,h);const leds=[];fn(x,bx,leds,w,h);\n const map=new THREE.CanvasTexture(c),emi=new THREE.CanvasTexture(e);map.encoding=emi.encoding=THREE.sRGBEncoding;map.anisotropy=R.capabilities.getMaxAnisotropy();\n const draw=()=>{ex.drawImage(b,0,0);for(const l of leds){if(l.b&&Math.random()<l.b)continue;ex.fillStyle=l.c;ex.fillRect(l.x-l.r,l.y-l.r,l.r*2,l.r*2)}emi.needsUpdate=true};\n draw();if(leds.some(l=>l.b))blinkers.push(draw);\n return new THREE.MeshStandardMaterial(Object.assign({map,emissive:0xffffff,emissiveMap:emi,roughness:.5,metalness:.2},o))}\nconst CAB=['#2f6fd6','#d23b3b','#e0b621','#8a8f96','#2aa05a','#ffffff'];\nfunction rackMat(units,U=42,cw=192,ch=640,lab=''){return mk(cw,ch,(x,bx,leds)=>{\n x.fillStyle='#24282c';x.fillRect(0,0,cw,ch);x.fillStyle='#9aa1a6';x.fillRect(0,0,10,ch);x.fillRect(cw-10,0,10,ch);\n x.fillStyle='#5a6066';for(let i=2;i<ch;i+=6){x.fillRect(3,i,3,2);x.fillRect(cw-6,i,3,2)}\n const top=lab?22:2;const u=(ch-top)/U;let y=top;if(lab){x.fillStyle='#f3f3ee';x.fillRect(cw/2-58,4,116,15);x.fillStyle='#111';x.font='bold 11px Arial';x.textAlign='center';x.fillText(lab,cw/2,16);x.textAlign='left'}const X=12,Wd=cw-24;\n for(const[t,n]of units){const h=n*u-2;\n  const fill=c=>{x.fillStyle=c;x.fillRect(X,y,Wd,h)};\n  const txt=(s,c='#ddd',px=9)=>{x.fillStyle=c;x.font=`bold ${px}px Arial`;x.textAlign='left';x.fillText(s,X+4,y+h/2+px/3)};\n  const ports=(n0,yy,col)=>{const pw=(Wd-34)/n0;for(let i=0;i<n0;i++){const px=X+30+i*pw;x.fillStyle='#0b0b0b';x.fillRect(px,yy,pw-2,Math.min(6,h-4));\n   if(col){x.fillStyle=col==='rnd'?CAB[(i*7+y)%CAB.length]:col;x.fillRect(px+1,yy+6,pw-4,Math.max(2,h-10))}}};\n  if(t==='gap'){x.clearRect(X-2,y-1,Wd+4,n*u)}\n  else if(t==='brush'){fill('#151515');x.fillStyle='#050505';x.fillRect(X+14,y+h/2-3,Wd-28,6);x.strokeStyle='#333';for(let i=X+16;i<X+Wd-14;i+=3)ln(x,i,y+h/2-3,i,y+h/2+3)}\n  else if(t==='pdu'){fill('#1b1b1b');for(let i=0;i<6;i++){x.fillStyle='#dcdcdc';x.fillRect(X+20+i*24,y+6,16,h-12);x.fillStyle='#222';x.fillRect(X+24+i*24,y+h/2-3,3,6);x.fillRect(X+29+i*24,y+h/2-3,3,6)}leds.push({x:X+Wd-8,y:y+8,r:2,c:'#f43'})}\n  else if(t==='blank'){fill(lab?'#c9cdd0':'#3a3f44');x.strokeStyle='#9aa0a5';x.strokeRect(X+.5,y+.5,Wd-1,h-1);x.fillStyle='#777';x.fillRect(X+3,y+h/2-1,3,3);x.fillRect(X+Wd-6,y+h/2-1,3,3)}\n  else if(t==='patch'){fill('#1b1d20');ports(24,y+2,'rnd')}\n  else if(t==='switch'){fill('#323840');ports(24,y+h-8);for(let i=0;i<24;i+=2)leds.push({x:X+33+i*(Wd-34)/24,y:y+3,r:1.2,c:'#5f5',b:.35});txt('SW','#9cf',7)}\n  else if(t==='router'){fill('#2e4a63');txt('ROUTER','#cde',8);for(let i=0;i<6;i++){x.fillStyle='#0b0b0b';x.fillRect(X+80+i*14,y+h/2-3,10,7);leds.push({x:X+85+i*14,y:y+3,r:1.3,c:'#7f7',b:.3})}}\n  else if(t==='radio'){fill('#59604d');x.fillStyle='#1a2412';x.fillRect(X+40,y+6,56,h-12);bx.fillStyle='#71e26a';bx.font='bold 11px Arial';bx.fillText('CH 0'+(1+(y|0)%7),X+46,y+h/2+4);\n   x.fillStyle='#161616';for(let k=0;k<3;k++){x.beginPath();x.arc(X+116+k*18,y+h/2,6,0,7);x.fill()}txt('רדיו','#e8e4cf',9);leds.push({x:X+Wd-10,y:y+6,r:2,c:'#f43',b:.5},{x:X+Wd-10,y:y+14,r:2,c:'#4f4'})}\n  else if(t==='mux'){fill('#41474d');txt('MODEM','#ddd',8);for(let i=0;i<8;i++)leds.push({x:X+70+i*10,y:y+h/2,r:1.6,c:i%3?'#fb3':'#5f5',b:.4})}\n  else if(t==='server'){fill('#15171a');x.strokeStyle='#2b2f34';for(let i=X+60;i<X+Wd-6;i+=4)ln(x,i,y+2,i,y+h-2);x.fillStyle='#444';x.fillRect(X+6,y+3,40,h-6);leds.push({x:X+12,y:y+h/2,r:1.8,c:'#49f'},{x:X+20,y:y+h/2,r:1.4,c:'#5f5',b:.5})}\n  else if(t==='ups'){fill('#1f2226');x.fillStyle='#0c1a0c';x.fillRect(X+Wd/2-26,y+6,52,18);bx.fillStyle='#6f6';bx.font='bold 10px Arial';bx.fillText('230V 98%',X+Wd/2-23,y+19);txt('UPS','#bbb',10);leds.push({x:X+Wd-14,y:y+10,r:2,c:'#4f4'})}\n  else if(t==='fiber'){fill('#b8bcc0');for(let i=0;i<12;i++){x.fillStyle='#e6c31a';x.fillRect(X+30+i*12,y+3,4,h-4)}txt('FO','#333',8)}\n  else if(t==='cables'){fill('#1a1c1f');x.lineWidth=2.2;for(let i=0;i<26;i++){x.strokeStyle=CAB[i%CAB.length];x.beginPath();const sx=X+8+i*6.2;x.moveTo(sx,y);x.bezierCurveTo(sx+18*Math.sin(i),y+h*.3,sx-14*Math.cos(i),y+h*.7,sx+(i%5-2)*6,y+h);x.stroke()}x.lineWidth=1}\n  y+=n*u}},units.some(q=>q[0]==='gap')?{alphaTest:.5,side:THREE.DoubleSide}:{})}\n/* rack faces from the rack drawing: [type, U, name] top to bottom, 37U. Drawn at 2x for sharpness. */\nconst RK={W:256,H:900,TOP:28,U:37};RK.u=(RK.H-RK.TOP)/RK.U;\nconst MODEL={rtr:'Cisco ISR 4431 · נתב',sw:'Cisco Catalyst 9300 · מתג',swx:'Cisco Catalyst 9300X · מתג',mx:'Juniper MX204 · נתב',fpr:'Cisco Firepower 2130 · NGFW',\n fw:'Check Point SG1590 · FW',srv:'Dell PowerEdge R6625 · שרת',cu:'פאץ׳ פאנל נחושת 24 פורטים',fo:'פאץ׳ פאנל אופטי LC',brush:'פאנל שערות (מעבר כבלים)',dev:'מכשיר ייעודי',rs:'תשתית RS232 לעמדות מפעיל'};\nfunction rackMat2(units,lab){const S=2,cw=RK.W,ch=RK.H;return mk(cw*S,ch*S,(x,bx,leds0)=>{\n const leds={push:(...a)=>a.forEach(l=>leds0.push({...l,x:l.x*S,y:l.y*S,r:l.r*S}))};x.scale(S,S);\n x.fillStyle='#24282c';x.fillRect(0,0,cw,ch);x.fillStyle='#a3aaaf';x.fillRect(0,0,12,ch);x.fillRect(cw-12,0,12,ch);\n x.fillStyle='#4f555b';for(let i=30;i<ch;i+=RK.u/3){x.fillRect(4,i,3,3);x.fillRect(cw-7,i,3,3)}\n x.fillStyle='#f3f3ee';x.fillRect(cw/2-50,4,100,18);x.fillStyle='#b3261e';x.fillRect(cw/2-50,4,100,3);x.fillStyle='#111';x.font='bold 12px Arial';x.textAlign='center';x.fillText(lab,cw/2,18);\n const X=14,Wd=cw-28;let y=RK.TOP;\n const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};\n const T=(s,c,px,a,b,al='left',w='bold')=>{x.fillStyle=c;x.font=`${w} ${px}px Arial`;x.textAlign=al;x.fillText(s,a,b);x.textAlign='left'};\n const rj=(a,b,w,h)=>{R('#c9ccd0',a,b,w,h);R('#0c0c0c',a+.8,b+.8,w-1.6,h-1.6);R('#c9a227',a+w*.3,b+1,w*.4,.8)};\n const sfp=(a,b,w,h)=>{R('#8d949a',a,b,w,h);R('#151515',a+.8,b+.8,w-1.6,h-1.6)};\n const tag=(name,dark)=>{if(!name)return;const tw=Math.min(84,name.length*4.1+8);R(dark?'#fafaf6':'#f4f1e6',X+Wd-tw-3,y+3,tw,RK.u-8);T(name,'#111',7.2,X+Wd-6,y+RK.u/2+2.6,'right')};\n const screws=h=>{R('#888',X+3,y+h/2-1.5,3,3);R('#888',X+Wd-6,y+h/2-1.5,3,3)};\n for(const[t,n,name='']of units){const h=n*RK.u-2,cy=y+h/2;\n  if(t==='gap'){x.clearRect(X-2,y-1,Wd+4,n*RK.u)}\n  else if(t==='blank'){R('#c9cdd0',X,y,Wd,h);x.strokeStyle='#9aa0a5';x.strokeRect(X+.5,y+.5,Wd-1,h-1);screws(h)}\n  else if(t==='brush'){R('#161616',X,y,Wd,h);R('#050505',X+12,cy-3.5,Wd-24,7);x.strokeStyle='#3a3a3a';x.lineWidth=.6;for(let i=X+13;i<X+Wd-12;i+=1.6)ln(x,i,cy-3.5,i,cy+3.5);x.lineWidth=1;screws(h);tag(name)}\n  else if(t==='cu'){R('#18191b',X,y,Wd,h);screws(h);for(let g=0;g<2;g++)for(let i=0;i<12;i++)rj(X+10+g*62+i*5,cy-3,4.4,5.5);\n   T('1',  '#bbb',3.5,X+10,cy-4);T('24','#bbb',3.5,X+130,cy-4);tag(name)}\n  else if(t==='fo'){R('#2a2d30',X,y,Wd,h);screws(h);for(let i=0;i<12;i++){R('#3c6fd1',X+10+i*10,cy-3.5,4,7);R('#3c6fd1',X+14.5+i*10,cy-3.5,4,7);R('#111',X+11+i*10,cy-1,2,2);R('#111',X+15.5+i*10,cy-1,2,2)}tag(name)}\n  else if(t==='rtr'){R('#2f3338',X,y,Wd,h);R('#3b4047',X,y,Wd,2);T('cisco','#fff',6,X+5,cy-1.5);T('ISR4431','#cfd6dc',5.5,X+5,cy+5);\n   for(let i=0;i<3;i++)R('#4a5058',X+34+i*17,cy-4,15,8);for(let i=0;i<4;i++)rj(X+88+i*6,cy-3,5,6);for(let i=0;i<4;i++)sfp(X+114+i*6,cy-2.5,5,5);\n   leds.push({x:X+30,y:cy-3,r:1,c:'#5f5'},{x:X+30,y:cy+1,r:1,c:'#5f5',b:.3});tag(name,1)}\n  else if(t==='sw'||t==='swx'){R('#1d2023',X,y,Wd,h);R(t==='swx'?'#2f6fd6':'#3b4047',X,y,Wd,1.5);T('cisco','#fff',5,X+4,cy-2);T(t==='swx'?'C9300X':'C9300','#cfd6dc',5,X+4,cy+4.5);\n   for(let r=0;r<2;r++)for(let i=0;i<24;i++)rj(X+28+i*4.1+(i>11?2:0),y+2.5+r*(h/2-1),3.8,h/2-3.5);\n   for(let i=0;i<(t==='swx'?8:4);i++)sfp(X+132+i*(t==='swx'?3.4:6),cy-3,t==='swx'?3:5,6);\n   for(let i=0;i<4;i++)leds.push({x:X+24,y:y+3+i*4.4,r:.8,c:i?'#5f5':'#49f',b:i?.35:0});tag(name,1)}\n  else if(t==='mx'){R('#26282b',X,y,Wd,h);R('#8fb04a',X+36,y+2,1.5,h-4);T('JUNIPER','#e8e8e8',5,X+4,cy-1.5);T('MX204','#bfc7cf',5.5,X+4,cy+5);\n   for(let i=0;i<4;i++)sfp(X+42+i*11,cy-4,9.5,8);for(let i=0;i<8;i++)sfp(X+88+i*5.5,cy-3,5,6);for(let i=0;i<4;i++)leds.push({x:X+136+i*3,y:cy,r:.9,c:'#5f5',b:.3});tag(name,1)}\n  else if(t==='fpr'){R('#1e2124',X,y,Wd,h);R('#b8bec4',X,y,4,h);T('FIREPOWER','#fff',4.6,X+7,cy-1.5);T('2130','#c8202a',5.5,X+7,cy+5);\n   for(let r=0;r<2;r++)for(let i=0;i<6;i++)rj(X+42+i*5,y+2.5+r*(h/2-1),4.6,h/2-3.5);for(let i=0;i<4;i++)sfp(X+76+i*6,cy-3,5,6);leds.push({x:X+104,y:cy,r:1,c:'#5f5'});tag(name,1)}\n  else if(t==='fw'){R('#ece9e6',X,y,Wd,h);R('#e0457b',X,y,4,h);T('Check Point','#333',4.8,X+7,cy-1.5);T('SG1590','#e0457b',5.5,X+7,cy+5);\n   for(let i=0;i<10;i++)rj(X+46+i*5,cy-3,4.6,6);leds.push({x:X+100,y:cy,r:1,c:'#4f4'});tag(name)}\n  else if(t==='srv'){R('#c7ccd1',X,y,Wd,h);R('#1b1d20',X+22,y+2,Wd-32,h-4);for(let i=0;i<10;i++){R('#2f3337',X+25+i*10,y+3.5,9,h-7);R('#5f6870',X+26+i*10,cy-.5,7,1)}\n   T('DELL','#1d1d1d',5,X+3,cy-1);T('R6625','#333',4.6,X+3,cy+5);leds.push({x:X+18,y:cy,r:1,c:'#49f'});tag(name)}\n  else if(t==='rs'){R('#cfcfc8',X,y,Wd,h);for(let i=0;i<6;i++){R('#555',X+36+i*14,cy-3,11,6);R('#999',X+37.5+i*14,cy-1.5,8,3)}T('RS232','#333',5.5,X+5,cy+2);tag(name)}\n  else if(t==='dev'){R('#d9d5c8',X,y,Wd,h);x.strokeStyle='#a7a293';x.strokeRect(X+.5,y+.5,Wd-1,h-1);R('#b9b4a5',X+4,y+3,3,h-6);R('#b9b4a5',X+Wd-7,y+3,3,h-6);\n   R('#20262b',X+12,cy-4,22,8);bx.save();bx.scale(S,S);bx.fillStyle='#6f6';bx.font='bold 5px Arial';bx.fillText(n>1?'ON  LINE':'ON',X+14,cy+2);bx.restore();\n   leds.push({x:X+40,y:cy-2,r:1.3,c:'#4f4'},{x:X+40,y:cy+3,r:1.3,c:'#fb3',b:.5});\n   if(name){R('#fafaf6',X+Wd/2-36,cy-5,96,10);T(name,'#111',7.5,X+Wd/2+56,cy+2.6,'right')}}\n  y+=n*RK.u}},{alphaTest:.5,side:THREE.DoubleSide})}\nconst powerMat=mk(160,640,(x,bx,leds,w,h)=>{x.fillStyle='#d9d9d3';x.fillRect(0,0,w,h);x.fillStyle='#f4f4f0';x.fillRect(8,6,w-16,26);x.fillStyle='#2b5aa8';x.beginPath();x.arc(20,19,7,0,7);x.fill();\n x.fillStyle='#333';x.font='bold 9px Arial';x.fillText('POWER / UPS',34,23);\n for(let i=0;i<7;i++){const cx=20+i*20;x.fillStyle='#777';x.beginPath();x.arc(cx,50,8,0,7);x.fill();leds.push({x:cx,y:50,r:5.5,c:'#2fd35a'})}\n for(let i=0;i<3;i++){const cx=20+i*22;x.fillStyle='#777';x.beginPath();x.arc(cx,80,8,0,7);x.fill();leds.push({x:cx,y:80,r:5.5,c:'#ff3b30',b:i==2?.5:0})}\n x.fillStyle='#f2c40f';x.beginPath();x.arc(108,84,14,0,7);x.fill();x.fillStyle='#c21d26';x.beginPath();x.arc(108,84,8,0,7);x.fill();\n x.fillStyle='#111';x.fillRect(128,70,26,24);bx.fillStyle='#ff5a3c';bx.font='bold 10px Arial';bx.fillText('231',130,86);\n for(let r=0;r<5;r++){const y=108+r*34;x.fillStyle='#bfc2c4';x.fillRect(8,y,w-16,28);for(let c=0;c<9;c++){x.fillStyle=r%2?'#f6f6f2':'#e9eef5';x.fillRect(12+c*15.5,y+3,13,22);x.fillStyle=r%2?'#222':'#2a62c9';x.fillRect(16+c*15.5,y+(c%3?6:13),5,8)}}\n for(let r=0;r<2;r++)for(let c=0;c<4;c++){const X0=10+c*36,Y0=290+r*44;x.fillStyle='#c3242b';x.fillRect(X0,Y0,32,40);x.fillStyle='#5a1013';for(let k=0;k<5;k++)x.fillRect(X0+4,Y0+5+k*6,24,3);leds.push({x:X0+27,y:Y0+35,r:2,c:'#4f4'})}\n x.fillStyle='#1a1a1a';x.fillRect(8,382,w-16,30);for(let i=0;i<5;i++){x.fillStyle='#444';x.fillRect(14+i*28,388,18,18)}\n x.fillStyle='#c9ccce';x.fillRect(8,420,w-16,h-430);x.strokeStyle='#aaa';for(let y=440;y<h;y+=30)ln(x,8,y,w-8,y)});\nconst battMat=mk(256,640,(x,bx,leds,w,h)=>{x.fillStyle='#2c3034';x.fillRect(0,0,w,h);\n x.fillStyle='#c6cacd';x.fillRect(70,0,18,h);x.fillStyle='#2c3034';for(let y=6;y<h;y+=14)x.fillRect(76,y,6,6);\n const C3=['#2f6fd6','#d23b3b','#e0b621','#888'];x.lineWidth=3;for(let i=0;i<14;i++){x.strokeStyle=C3[i%4];x.beginPath();const sx=100+i*10;x.moveTo(sx,20);x.bezierCurveTo(sx+20,90,sx-30,140,sx+(i%3)*8,200);x.stroke()}\n x.fillStyle='#b7bcc0';x.fillRect(110,30,80,40);x.fillRect(20,40,40,60);\n x.strokeStyle='#d42a2a';x.lineWidth=5;for(let i=0;i<6;i++){x.beginPath();x.moveTo(100+i*18,250);x.bezierCurveTo(140,300,90+i*12,350,130+i*15,380);x.stroke()}\n x.strokeStyle='#e0c01a';x.lineWidth=4;x.beginPath();x.moveTo(236,40);x.bezierCurveTo(250,200,226,400,240,600);x.stroke();x.lineWidth=1;\n for(const y of[150,300,420,580]){x.fillStyle='#e8e6df';x.fillRect(0,y,w,26)}\n for(const bx0 of[100,170]){x.fillStyle='#d4232b';x.fillRect(bx0-60,470,110,105);x.fillStyle='#8e1418';x.fillRect(bx0-60,470,110,14);x.fillStyle='#ddd';x.fillRect(bx0-45,462,10,10);x.fillRect(bx0+25,462,10,10)}\n x.fillStyle='#9aa0a4';x.fillRect(110,330,100,70)});\n\n/* ---------- screens ---------- */\nconst anim=[];\nconst hdr=(x,w,s)=>{x.fillStyle='#1b2a36';x.fillRect(0,0,w,24);x.fillStyle='#e8eef3';x.font='bold 14px Arial';x.textAlign='right';x.fillText(s,w-10,17);x.textAlign='left';x.fillStyle='#5f5';x.fillRect(10,9,7,7)};\nconst SD={\n map(x,w,h){x.fillStyle='#0d1b16';x.fillRect(0,0,w,h);x.strokeStyle='#1d3a2e';x.lineWidth=1;for(let i=0;i<w;i+=32)ln(x,i,0,i,h);for(let j=0;j<h;j+=32)ln(x,0,j,w,j);\n  x.strokeStyle='#3d7d5c';for(let k=1;k<7;k++){x.beginPath();for(let a=0;a<=6.3;a+=.08){const r=k*18+Math.sin(a*3+k)*7;const px=w*.55+Math.cos(a)*r*1.4,py=h*.58+Math.sin(a)*r;a?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()}\n  x.strokeStyle='#c9a74a';x.lineWidth=3;x.beginPath();x.moveTo(0,h*.82);x.bezierCurveTo(w*.3,h*.55,w*.5,h*.95,w,h*.35);x.stroke();x.lineWidth=1;\n  [[.2,.4],[.35,.7],[.7,.3],[.8,.65]].forEach(([a,b],i)=>{x.fillStyle=i%2?'#4aa3ff':'#ffd24a';x.fillRect(w*a-5,h*b-5,10,10)});hdr(x,w,'מפה')},\n status(x,w,h){x.fillStyle='#101820';x.fillRect(0,0,w,h);hdr(x,w,'מצב מערכות');const rows=['קשר 1','קשר 2','רשת','חשמל','מיזוג','UPS','לוויין'];\n  rows.forEach((r,i)=>{const y=40+i*(h-50)/rows.length;x.fillStyle='#cfd8df';x.font='13px Arial';x.textAlign='right';x.fillText(r,w-12,y+11);x.textAlign='left';\n   x.fillStyle='#1f2b36';x.fillRect(16,y,w-110,14);const v=[.92,.78,.99,.86,.64,.97,.55][i];x.fillStyle=v>.7?'#33c26b':'#e0a526';x.fillRect(16,y,(w-110)*v,14)})},\n net(x,w,h){x.fillStyle='#0f1420';x.fillRect(0,0,w,h);hdr(x,w,'טופולוגיית רשת');const N=[[.5,.3],[.2,.55],[.8,.55],[.35,.85],[.65,.85],[.08,.85],[.92,.85]];\n  x.strokeStyle='#3c6db0';x.lineWidth=2;[[0,1],[0,2],[1,3],[2,4],[1,5],[2,6],[3,4]].forEach(([a,b])=>ln(x,N[a][0]*w,N[a][1]*h,N[b][0]*w,N[b][1]*h));\n  N.forEach(([a,b],i)=>{x.fillStyle=i?'#5bc0ff':'#ffb347';x.beginPath();x.arc(a*w,b*h,i?9:13,0,7);x.fill()});x.lineWidth=1},\n cams(x,w,h){x.fillStyle='#000';x.fillRect(0,0,w,h);for(let i=0;i<4;i++){const cx=(i%2)*w/2,cy=24+((i/2)|0)*(h-24)/2;const g=x.createLinearGradient(0,cy,0,cy+h/2);g.addColorStop(0,'#5d6670');g.addColorStop(1,'#2a2f33');x.fillStyle=g;x.fillRect(cx+2,cy+2,w/2-4,(h-24)/2-4);\n  x.fillStyle='#3d434a';x.fillRect(cx+30+i*12,cy+50,60,40);x.fillStyle='#fff';x.font='11px Arial';x.fillText('CAM '+(i+1),cx+8,cy+16)}hdr(x,w,'מצלמות היקף')},\n radar(x,w,h,t){x.fillStyle='#031008';x.fillRect(0,0,w,h);const cx=w/2,cy=h/2+10,R0=h*.42;x.strokeStyle='#145a2a';for(let k=1;k<=4;k++){x.beginPath();x.arc(cx,cy,R0*k/4,0,7);x.stroke()}ln(x,cx-R0,cy,cx+R0,cy);ln(x,cx,cy-R0,cx,cy+R0);\n  const a=t*1.4;for(let i=0;i<28;i++){x.strokeStyle=`rgba(80,255,120,${(1-i/28)*.5})`;x.lineWidth=3;ln(x,cx,cy,cx+Math.cos(a-i*.03)*R0,cy+Math.sin(a-i*.03)*R0)}x.lineWidth=1;\n  [[.6,.4],[2.2,.75],[4,.55],[5.3,.3]].forEach(([b,r])=>{const d=((a-b)%6.283+6.283)%6.283;x.fillStyle=`rgba(140,255,160,${Math.max(.12,1-d/3)})`;x.beginPath();x.arc(cx+Math.cos(b)*R0*r,cy+Math.sin(b)*R0*r,4,0,7);x.fill()});hdr(x,w,'סריקה')},\n big(x,w,h){x.save();SD.map(x,w*.62,h);x.restore();x.save();x.translate(w*.62,0);SD.status(x,w*.38,h);x.restore();hdr(x,w,'תמונת מצב')}\n};\nfunction scr(kind,w=512,h=300){const c=cv(w,h),x=c.getContext('2d');SD[kind](x,w,h,0);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;\n if(kind==='radar')anim.push(tt=>{SD.radar(x,w,h,tt);t.needsUpdate=true});return new THREE.MeshBasicMaterial({map:t})}\nfunction monitor(w,h,kind,p,x,y,z,rx=0,ry=0){const g=grp(p);g.position.set(x,y,z);g.rotation.set(rx,ry,0,'YXZ');\n box(w+.03,h+.03,.035,C.black,0,-(h+.03)/2,-.02,g);const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),scr(kind,kind==='big'?900:512,kind==='big'?500:300));g.add(s);return g}\n\n/* ---------- registry for tap/list ---------- */\nconst REG=[];\nfunction reg(o,n,d,dir,inside=true){o.userData.label=n;o.userData.desc=d;REG.push({o,n,d,dir:new THREE.Vector3(...dir).normalize(),inside})}\n\n/* ---------- shell (per photos: door on the +x end wall) ---------- */\nconst G={shell:grp(),roof:grp(),side:grp()};\nconst ZP=W/2,XE=L/2;\nconst DZ0=-.4,DZ1=.45,DY0=.2,DY1=1.95; // door opening on the end wall\nfunction frmX(x,y,z,w,h,t,m,p){box(.025,t,w,m,x,y,z,p);box(.025,t,w,m,x,y+h-t,z,p);box(.025,h,t,m,x,y,z-w/2+t/2,p);box(.025,h,t,m,x,y,z+w/2-t/2,p)}\nconst tex=(w,h,fn)=>{const c=cv(w,h);fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};\nconst plane=(w,h,m,x,y,z,ry,p=scene)=>{const g=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);g.position.set(x,y+h/2,z);g.rotation.y=ry;p.add(g);return g};\nbox(L,.12,W,C.sand,0,-.12,0,G.shell);box(L-2*T,.006,W-2*T,C.floor,0,0,0,G.shell);\nfor(const z of[-.85,.85])box(L+1.1,.12,.16,C.dark,-.5,-.24,z,G.shell);\nfor(const x of[-XE,XE])for(const z of[-ZP,ZP])for(const y of[-.16,IH-.04])box(.2,.2,.2,C.sandD,x-Math.sign(x)*.08,y,z-Math.sign(z)*.08,G.shell);\nbox(L,.08,W,C.sand,0,IH,0,G.roof);box(L-.1,.01,W-.1,C.lining,0,IH-.01,0,G.roof);\n// long walls: +z (ladder side) stays, -z (plain \"182\" side) is the cut-away wall\nbox(L,IH+.2,T,C.sand,0,-.12,ZP-T/2,G.shell);box(L-.1,IH,.01,C.lining,0,0,WI-.005,G.shell);\nbox(L,IH+.2,T,C.sand,0,-.12,-ZP+T/2,G.side);box(L-.1,IH,.01,C.lining,0,0,-WI+.005,G.side);\n// far end wall (-x), behind the racks\nbox(T,IH+.2,W,C.sand,-XE+T/2,-.12,0,G.shell);box(.01,IH,W-.1,C.lining,-XE+T+.005,0,0,G.shell);\n// door end wall (+x) with opening\nconst ew=(z0,z1,y0,y1)=>{box(T,y1-y0,z1-z0,C.sand,XE-T/2,y0,(z0+z1)/2,G.shell);box(.01,Math.max(.01,y1-Math.max(0,y0)),z1-z0-.01,C.lining,XE-T-.005,Math.max(0,y0),(z0+z1)/2,G.shell)};\new(-ZP,DZ0,-.12,IH+.08);ew(DZ1,ZP,-.12,IH+.08);ew(DZ0,DZ1,DY1,IH+.08);ew(DZ0,DZ1,-.12,DY0);\nfrmX(XE+.012,DY0-.08,(DZ0+DZ1)/2,DZ1-DZ0+.16,DY1-DY0+.16,.08,C.sandD,G.shell);\nbox(.02,.2,.6,C.sandD,XE+.01,2.02,.02,G.shell);box(.03,.08,.2,C.steel,XE+.015,.06,-.12,G.shell);\n// door leaf: hinge on the -z jamb (right side seen from outside), opens outward\nconst door=grp(G.shell);door.position.set(XE+.03,DY0,DZ0);door.rotation.y=2.0;\n{const dw=DZ1-DZ0,dh=DY1-DY0;box(.06,dh,dw,C.sand,0,0,dw/2,door);\n box(.07,.62,.5,C.sandD,0,.45,dw/2-.05,door);for(let i=0;i<6;i++)box(.075,.03,.44,C.dark,0,.5+i*.09,dw/2-.05,door);\n box(.09,.32,.05,C.sandD,.05,.65,dw-.1,door);box(.08,.05,.3,C.sandD,.04,dh-.3,dw/2,door);\n for(const y of[.25,.85])box(.02,.52,.42,mat(0x4b4d49,{roughness:1}),-.04,y,dw/2-.05,door);\n box(.1,.22,.42,C.sandD,-.08,1.45,dw/2-.05,door)}\nreg(door,'דלת כניסה','דלת בקיר הקצה. מבחוץ יש פתח אוורור עם רפפות וידית, ומבפנים שני פילטרים וקופסה קטנה. הכנף נפתחת החוצה ימינה, כמו בתמונה.',[1,.3,-.4],false);\n// chevrons on the door end\n{const ct=tex(256,64,(q,w,h)=>{q.fillStyle='#f2c40f';q.fillRect(0,0,w,h);q.fillStyle='#d01d27';for(let i=-2;i<10;i++){q.beginPath();q.moveTo(i*40,h);q.lineTo(i*40+20,h);q.lineTo(i*40+52,0);q.lineTo(i*40+32,0);q.fill()}});\n const cm=new THREE.MeshStandardMaterial({map:ct,roughness:.4});plane(.55,.2,cm,XE+.007,.98,.88,Math.PI/2,G.shell);plane(.5,.2,cm,XE+.007,.98,-.85,Math.PI/2,G.shell)}\n\n/* ---------- far end exterior: two covered windows + narrow door with a window ---------- */\nconst farEnd=grp();{const cov=mat(0x4d5446,{roughness:.9});\n for(const z of[-.72,.72]){plane(.46,1.35,cov,-XE-.008,.42,z,-Math.PI/2,farEnd);box(.12,.03,.52,C.sandD,-XE-.06,.36,z,farEnd)}\n box(.03,1.75,.5,C.sandD,-XE-.015,.2,0,farEnd);frmX(-XE-.03,1.25,0,.26,.4,.04,C.dark,farEnd);box(.04,.32,.18,C.glass,-XE-.02,1.29,0,farEnd)}\nreg(farEnd,'קצה אחורי','בקצה האחורי (מאחורי המסדים): שני חלונות מכוסים ביריעה ירוקה, ובאמצע דלת צרה עם חלון קטן.',[-1,.25,.3],false);\n// inner face: riveted hatches behind the racks\n{const rv=new THREE.MeshStandardMaterial({map:tex(128,256,(q,w,h)=>{q.fillStyle='#f1eee5';q.fillRect(0,0,w,h);q.strokeStyle='#c9c4b6';q.lineWidth=3;q.strokeRect(6,6,w-12,h-12);q.fillStyle='#9d9888';for(let y=14;y<h-8;y+=14){q.fillRect(10,y,4,4);q.fillRect(w-14,y,4,4)}for(let x=14;x<w-8;x+=14){q.fillRect(x,10,4,4);q.fillRect(x,h-14,4,4)}})});\n for(const z of[-.72,.72])plane(.46,1.35,rv,-XE+T+.012,.42,z,Math.PI/2,G.shell);plane(.5,1.75,rv,-XE+T+.012,.2,0,Math.PI/2,G.shell);box(.02,.32,.18,C.glass,-XE+T+.01,1.29,0,G.shell)}\n\n/* ---------- +z long side exterior (ladders, cable entries, power inlet) ---------- */\nconst sideP=grp();\n\nfrm(1.2,1.45,ZP+.012,.36,.44,.06,C.sandD,sideP);box(.24,.32,T+.1,C.glass,1.2,1.51,ZP-T/2,sideP);\nfor(const[x,y]of[[1.9,.45],[.85,.3]]){frm(x,y,ZP+.012,.3,.4,.05,C.sandD,sideP);box(.2,.3,.04,mat(0xd8dde0),x,y+.05,ZP+.005,sideP);\n for(let i=0;i<5;i++)box(.016,y+.35,.016,C.black,x-.08+i*.04,-.25,ZP+.04+i*.01,sideP);box(.03,.4,.04,C.sandD,x+.25,y,ZP+.05,sideP)}\nbox(.3,.1,.02,C.steel,1.5,1.05,ZP+.012,sideP);box(.2,.35,.02,C.steel,1.45,.45,ZP+.012,sideP);\nbox(.3,.34,.16,C.steel,-1.9,1.05,ZP+.08,sideP);cyl(.05,.12,mat(0x6d93c9),-1.9,1.12,ZP+.18,sideP);box(.05,1.15,.05,C.black,-1.9,-.25,ZP+.2,sideP);\nbox(.34,.2,.25,C.sandD,-1.65,.45,ZP+.12,sideP);\nbox(L-.6,.04,.04,C.sandD,0,.18,ZP+.09,sideP);\nreg(sideP,'דופן צד: פתחים וכבלים','חלון עליון, שני פתחי מעבר כבלים עם צמות כבלים, וקופסת חיבור חשמל חיצונית עם כבל ראשי.',[.2,.2,1],false);\nconst lad=grp(G.side),LZ=-ZP;\nfor(const x of[-.78,-.42])box(.05,IH+.6,.05,C.sandD,x,-.12,LZ-.14,lad);for(let y=.2;y<IH+.4;y+=.3){const r=cyl(.025,.36,C.black,0,0,0,lad);r.position.set(-.6,y,LZ-.14);r.rotation.z=Math.PI/2}\nfor(const x of[-1.33,-.97])box(.045,IH+.9,.045,C.sandD,x,.1,LZ-.24,lad);for(let y=.4;y<IH+.6;y+=.3)box(.36,.035,.06,C.sandD,-1.15,y,LZ-.24,lad);\n{const h=new THREE.Mesh(new THREE.TorusGeometry(.18,.022,8,20,Math.PI),C.sandD);h.position.set(-1.15,IH+1.0,LZ-.24);lad.add(h)}\nfor(const y of[.4,1.5])for(const x of[-1.33,-.97,-.78,-.42])box(.04,.04,.2,C.sandD,x,y,LZ-.1,lad);\nreg(lad,'סולמות עלייה לגג','סולם עם שלבים שחורים וסולם עם מאחז עליון, בדופן המקבילה (צד שלט 182), באותו מיקום לאורך התיבה.',[.4,.2,-1],false);\n// -z long side: plate 182, pipe, small hatches\n{const pt=tex(128,110,(q,w,h)=>{q.fillStyle='#5d6475';q.fillRect(0,0,w,h);q.fillStyle='#f4f4f4';q.font='bold 50px Arial';q.textAlign='center';q.fillText('182',w/2,70)});\n plane(.22,.19,new THREE.MeshStandardMaterial({map:pt}),.4,1.5,-ZP-.012,Math.PI,G.side);\n box(L-.6,.04,.04,C.sandD,0,.18,-ZP-.09,G.side);for(const x of[-2.15,-1.85])box(.25,.3,.015,C.sandD,x,.25,-ZP-.01,G.side)}\n// external AC unit on the ground\nconst DK0=-XE-1.0,DK1=-XE;const deck=grp();\n{const chk2=new THREE.MeshStandardMaterial({color:0xb4b8bc,metalness:.6,roughness:.4,map:tex(128,128,(q,w,h)=>{q.fillStyle='#b4b8bc';q.fillRect(0,0,w,h);q.fillStyle='#8a8f94';for(let y=4;y<h;y+=12)for(let x=(y/12%2)*6;x<w;x+=12){q.save();q.translate(x,y);q.rotate((x+y)%24?.6:-.6);q.fillRect(-4,-1,8,2);q.restore()}})});\n chk2.map.wrapS=chk2.map.wrapT=THREE.RepeatWrapping;chk2.map.repeat.set(4,8);\n box(1.0,.03,W,chk2,(DK0+DK1)/2,-.15,0,deck);for(const z of[-ZP+.08,ZP-.08])box(1.0,.14,.16,C.sandD,(DK0+DK1)/2,-.29,z,deck);box(.16,.14,W,C.sandD,DK0+.08,-.29,0,deck);\n for(const z of[-ZP+.1,ZP-.1]){box(.2,.2,.2,C.sandD,DK0+.1,-.34,z,deck);box(.03,.07,.12,C.dark,DK0-.005,-.28,z,deck);box(.12,.07,.03,C.dark,DK0+.1,-.28,z-Math.sign(z)*.105,deck)}}\nreg(deck,'משטח ברזל תחתון','המשך של 1.0 מ׳ למשטח התחתון אחרי הקצה של התיבה, עם רצפת פח משורטט ופינות טוויסטלוק לחיבור למטה. עליו עומדת יחידת המיזוג.',[-1,.6,.6],false);\nconst acu=grp();box(.55,.6,.8,C.sandD,DK0+.45,-.12,-.6,acu);for(let i=0;i<8;i++)box(.01,.02,.7,C.dark,DK0+.17,0+i*.055,-.6,acu);box(.5,.05,.05,C.dark,DK0+.75,.2,-.6,acu);\nreg(acu,'יחידת מיזוג חיצונית','יחידת מיזוג/אוורור שעומדת על משטח הברזל שבהמשך התיבה ומחוברת בצנרת.',[-1,.5,.3],false);\n\n\n/* ---------- telescopic mast on the far end wall, between the two covered rectangles ---------- */\nlet MUP=null,ANT=null,AZ=null,TL=null,MAST_T=0,MAST_Y=0;\nfunction setMast(up){MAST_T=up?1:0;if(!up&&ANT)ANT.visible=false;const u=document.getElementById('mUp'),d=document.getElementById('mDn');if(u){u.classList.toggle('on',up);d.classList.toggle('on',!up)}}\nanim.push(()=>{if(!MUP)return;MAST_Y+=(MAST_T-MAST_Y)*.06;if(Math.abs(MAST_T-MAST_Y)<.002)MAST_Y=MAST_T;MUP.position.y=MAST_Y;if(ANT)ANT.visible=MAST_T===1&&MAST_Y>.92;if(AZ&&ANT&&ANT.visible){const t=performance.now()/1000;AZ.rotation.y=Math.sin(t*.35)*.18;TL.rotation.z=Math.sin(t*.5)*.08}});\nconst mast=grp();{const mc=mat(0xd6cbb0,{roughness:.6}),md=mat(0x55534c,{metalness:.4,roughness:.5}),MX=-XE-.2,MZ=0;\n box(.36,.05,.36,md,MX,-.12,MZ,mast);box(.22,.12,.22,md,MX,-.07,MZ,mast);\n cyl(.075,2.95,mc,MX,.05,MZ,mast,20);const mUp=grp(mast);MUP=mUp;cyl(.06,1.35,mc,MX,2.0,MZ,mUp,20);cyl(.068,.05,md,MX,3.32,MZ,mUp,20);\n cyl(.15,.08,mc,MX,1.55,MZ,mast,24);cyl(.1,.05,md,MX,.4,MZ,mast,20);cyl(.1,.05,md,MX,IH-.05,MZ,mast,20);\n for(const y of[.4,1.55,IH-.05])box(.2,.05,.06,md,MX+.1,y,MZ,mast);\n cyl(.2,.025,mat(0xcdb890,{metalness:.35,roughness:.5}),MX,3.35,MZ,mUp,36);for(let i=0;i<4;i++){const q=i*Math.PI/2+Math.PI/4;cyl(.018,.027,C.dark,MX+Math.cos(q)*.15,3.35,MZ+Math.sin(q)*.15,mUp,10)}\n for(const s of[-1,1])box(.05,.004,.05,C.black,MX+s*.06,3.375,MZ-s*.07,mUp);\n {const gy=mat(0x8f918c,{metalness:.4,roughness:.5});cyl(.082,.36,gy,MX,2.98,MZ,mUp,24);cyl(.09,.03,gy,MX,2.96,MZ,mUp,24);\n  for(let i=0;i<5;i++){const y=3.02+i*.065;box(.035,.04,.035,gy,MX+.085,y,MZ,mUp);cyl(.011,.006,C.dark,MX+.103,y+.02,MZ,mUp,8).rotation.z=Math.PI/2}\n  for(let k=0;k<5;k++){const pts=[];for(let a=0;a<=Math.PI*1.6;a+=.15){const r=.13+.03*Math.sin(a*1.3);pts.push(new THREE.Vector3(MX+.09+Math.cos(a+Math.PI)*r*.6,3.04+k*.065-a*.02,MZ+Math.sin(a+Math.PI)*r))}\n   mUp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.006,6,false),mat(0x7a6f60,{metalness:.5})))}\n  for(const[z,y]of[[-.13,2.95],[-.16,2.82],[-.1,2.72]]){const w=cyl(.022,.16,C.black,MX+.12,y,MZ+z,mUp,12);w.rotation.x=.35;box(.006,.2,.006,mat(0x777777),MX+.12,y+.12,MZ+z+.02,mUp)}}\n /* Ceragon IP-20 on the raised mast, per the photos: positioner (pan/tilt) on the flange, square tilt plate,\n    green plate carrying the dish and two RFU-C units (V, H), and two RF cables down to the cable port */\n const al=mat(0xcdb890,{metalness:.4,roughness:.45}),wh=mat(0xe6e8e6,{roughness:.35}),gr2=mat(0x2f3a2b,{roughness:.6}),rf=mat(0xf0f0ec,{roughness:.4}),bolt=mat(0x8d8f91,{metalness:.7,roughness:.3});\n const lab=t=>new THREE.MeshBasicMaterial({map:tex(128,48,(q,w,h)=>{q.fillStyle='#eef0ef';q.fillRect(0,0,w,h);q.fillStyle='#1d3f8f';q.font='bold 22px Arial';q.textAlign='center';q.fillText(t,w/2,32)})});\n const Y0=3.375;ANT=grp(mUp);ANT.visible=false;\n const pos=grp(ANT);box(.2,.015,.2,al,MX,Y0,MZ,pos);for(let i=0;i<4;i++){const q=i*Math.PI/2+Math.PI/4;cyl(.012,.02,bolt,MX+Math.cos(q)*.12,Y0+.01,MZ+Math.sin(q)*.12,pos,8)}\n AZ=grp(pos);AZ.position.set(MX,Y0+.015,MZ);cyl(.065,.13,al,0,0,0,AZ,24);cyl(.08,.02,al,0,.13,0,AZ,24);\n box(.16,.15,.02,al,-.02,.12,.07,AZ);for(const[a,b]of[[.03,.18],[.06,.18],[.03,.22],[.06,.22],[.03,.26],[.06,.26]])cyl(.008,.03,bolt,a-.05,b,.085,AZ,8).rotation.x=Math.PI/2;\n TL=grp(AZ);TL.position.set(-.06,.24,0);box(.02,.34,.34,al,0,-.17,0,TL);cyl(.07,.022,C.dark,-.012,0,0,TL,24).rotation.z=Math.PI/2;\n for(let i=0;i<6;i++)cyl(.006,.024,C.dark,-.012,-.14+i*.056,.15,TL,8).rotation.z=Math.PI/2;\n reg(pos,'יחידת הפניה (בוכנה)','יחידת הפניה על ראש התורן: בסיס ריבועי עם 4 חורים, גוף בוכנה שמסתובב לצדדים ופלטה ריבועית שנוטה למעלה ולמטה.',[-1,.3,.8],false);\n const plate=grp(TL);box(.02,.5,.26,gr2,-.025,-.22,0,plate);for(const[y,z]of[[-.13,.08],[-.13,-.08],[.0,.1],[.0,-.1],[.22,.1],[.22,-.1]])cyl(.014,.012,wh,-.02,y,z,plate,10).rotation.z=Math.PI/2;\n reg(plate,'פלטה ירוקה','פלטה ירוקה שמחוברת לפלטה הריבועית של יחידת ההפניה, ונושאת את הצלחת ואת שתי יחידות ה-RFU-C.',[1,.2,.6],false);\n const dish=grp(TL);{const R0=.36,TH=Math.asin(.33/R0),DEP=R0*(1-Math.cos(TH)),RIM=-.04-DEP,g=new THREE.SphereGeometry(R0,48,20,0,Math.PI*2,0,TH);\n  for(const[side,col]of[[THREE.FrontSide,0xc9ccc9],[THREE.BackSide,0xf2f2ee]]){const m=new THREE.Mesh(g,mat(col,{roughness:.4,side}));m.rotation.z=-Math.PI/2;m.position.set(RIM-R0*Math.cos(TH),.02,0);dish.add(m)}\n  const rim=new THREE.Mesh(new THREE.TorusGeometry(.33,.014,8,48),mat(0xbfc2bf,{metalness:.3}));rim.rotation.y=Math.PI/2;rim.position.set(RIM,.02,0);dish.add(rim);\n  const fr=new THREE.Mesh(new THREE.CylinderGeometry(.335,.335,.03,48),wh);fr.rotation.z=Math.PI/2;fr.position.set(RIM-.016,.02,0);dish.add(fr)}\n reg(dish,'אנטנת סרגון IP-20','צלחת אנטנה Ceragon IP-20 עם כיסוי לבן, מאחורי הפלטה הירוקה.',[-1,.25,.4],false);\n const rv=grp(TL);box(.1,.13,.1,rf,.035,.08,.065,rv);box(.03,.03,.03,C.dark,.035,.06,.125,rv);plane(.09,.035,lab('RFU-C V'),.035,.15,.116,0,rv);\n reg(rv,'RFU-C V','יחידת רדיו Ceragon RFU-C בקיטוב אנכי (V), על הפלטה הירוקה.',[1,.4,1],false);\n const rh=grp(TL);box(.1,.13,.1,rf,.035,.08,-.065,rh);box(.03,.03,.03,C.dark,.035,.06,-.125,rh);plane(.09,.035,lab('RFU-C H'),.035,.15,-.116,Math.PI,rh);\n reg(rh,'RFU-C H','יחידת רדיו Ceragon RFU-C בקיטוב אופקי (H), על הפלטה הירוקה.',[1,.4,-1],false);\n /* two RF cables (mUp coords; the mast is raised 1.0 when the antenna shows) from the RFUs down the mast to the port between the AC units */\n const PZ=0,PX=-XE-.02,PY=1.45-1.0;\n for(const s of[1,-1]){const pts=[new THREE.Vector3(MX-.02,Y0+.3,MZ+s*.07),new THREE.Vector3(MX+.05,Y0-.05,MZ+s*.1),new THREE.Vector3(MX+.08,1.9,MZ+s*.1),\n   new THREE.Vector3(MX+.08,PY+.18,MZ+s*.1),new THREE.Vector3(PX-.06,PY+.02,PZ+s*.05),new THREE.Vector3(PX+.01,PY,PZ+s*.05)];\n  const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.011,8,false),C.black);ANT.add(t)}\n const port=grp();box(.02,.12,.17,C.dark,-XE-.022,1.39,0,port);for(const s of[1,-1])cyl(.018,.05,bolt,-XE-.045,1.45,s*.05,port,10).rotation.z=Math.PI/2;\n reg(port,'דופק כבלי RF','הפתח הקטן בקיר הקצה, בין המזגנים, אליו מגיעים שני הכבלים מיחידות ה-RFU-C.',[-1,.2,.4],false);\n for(let i=0;i<3;i++)box(.016,IH+.05,.016,C.black,MX+.09,-.1,MZ-.08+i*.03,mast)}\nreg(mast,'תורן','תורן טלסקופי (ב-RF מורם בחוליה אחת עם אנטנת סרגון IP-20; בניוח מקופל, בלי אנטנה) בקצה האחורי, באמצע בין שני המלבנים המכוסים, על משטח הברזל. יש לו תושבות לקיר, צווארון באמצע וראש עליון בצורת Y.',[-1,.35,.35],false);\n/* ---------- workstations along the +z long wall (left when entering) ---------- */\nconst dX0=-.13,dX1=XE-T-.02,dL=dX1-dX0,dC=(dX0+dX1)/2;\nconst desk=grp();box(dL,.04,.62,C.desk,dC,.72,WI-.31,desk);for(const x of[dX0+.03,dX1-.03,.725,1.575])box(.04,.72,.58,C.cab,x,0,WI-.29,desk);\nconst cabs=grp();box(dL,.4,.42,C.cab,dC,1.78,WI-.21,cabs);for(const x of[.3,.725,1.15,1.575,2.0])box(.008,.38,.01,C.dark,x,1.79,WI-.425,cabs);\nbox(1.0,.07,.06,C.steel,1.5,1.8,WI-.45,cabs);box(.95,.05,.05,C.lamp,1.5,1.81,WI-.48,cabs);\nreg(cabs,'ארונות עליונים','ארון לאורך כל השולחן, עם גוף תאורה על החזית, כמו בתמונה.',[0,-.1,-1]);\n[[2.0,['map','radar']],[1.15,['status','net']],[.3,['cams','map']]].forEach(([xc,k],i)=>{const g=grp();\n for(const dx of[-.425,.425]){const p0=new THREE.Vector3(xc+dx,.78,WI-.02),p1=new THREE.Vector3(xc+dx,1.22,WI-.22),p2=new THREE.Vector3(xc+dx,1.76,WI-.02);beam(p0,p1,.055,C.blue,g);beam(p1,p2,.055,C.blue,g)}\n box(.85,.96,.015,C.board,xc,.78,WI-.01,g);\n monitor(.56,.32,k[0],g,xc,1.0,WI-.2,-.12,Math.PI);monitor(.5,.29,k[1],g,xc,1.43,WI-.13,-.24,Math.PI);\n box(.44,.02,.14,C.black,xc,.76,WI-.45,g);box(.06,.02,.1,C.black,xc-.32,.76,WI-.46,g);\n const hs=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,8,20,Math.PI),C.black);hs.position.set(xc-.36,.77,WI-.25);hs.rotation.x=-Math.PI/2;g.add(hs);\n const ch=grp(g);ch.position.set(xc,0,WI-.85);ch.rotation.y=Math.PI;box(.46,.07,.44,C.chair,0,.44,0,ch);box(.44,.5,.05,C.chair,0,.55,.22,ch);box(.05,.38,.05,C.steel,0,.06,0,ch);\n for(let j=0;j<5;j++){const q=j/5*Math.PI*2;const b=box(.28,.03,.04,C.steel,Math.cos(q)*.13,.03,Math.sin(q)*.13,ch);b.rotation.y=-q}\n reg(g,'עמדת מפעיל '+(i+1),'מסגרת Z כחולה על הקיר השמאלי (כמו בתמונה). המסכים, המקלדת והאוזניות הם השלמה.',[0,.35,-1])});\n\n/* ---------- power / UPS cabinet: back against the right wall, switches facing the screens, ~1.0 m from the door wall ---------- */\nconst XD=XE-T-1.0,XA=XD-1.12,XM=XD-.56,ZB=-WI+.01,ZF=ZB+.65,PH=1.86,PB=.08;\nconst pw=grp();{const cx=(XA+XD)/2,cz=(ZB+ZF)/2;box(XD-XA+.04,PB,ZF-ZB+.06,C.lining,cx,0,cz,pw);\n for(const x of[XA+.02,XM,XD-.02])for(const z of[ZB+.02,ZF-.02])box(.04,PH,.04,C.steel,x,PB,z,pw);\n box(XD-XA,.05,ZF-ZB,C.steel,cx,PB+PH,cz,pw);box(XD-XA,PH,.012,C.steel,cx,PB,ZB,pw);\n box(.012,PH,ZF-ZB,C.steel,XD,PB,cz,pw);box(.012,PH,ZF-ZB,C.steel,XA,PB,cz,pw);\n plane(XD-XM-.05,PH-.06,powerMat,(XM+XD)/2,PB+.03,ZF+.004,0,pw);\n plane(XM-XA-.05,PH-.06,battMat,(XA+XM)/2,PB+.03,ZF+.004,0,pw);\n for(const y of[.6,1.1,1.6])box(XM-XA-.05,.07,.012,C.lining,(XA+XM)/2,y,ZF+.012,pw);\n}\nreg(pw,'ארון חשמל ו־UPS','הגב צמוד לקיר הימני, והמתגים פונים אל המסכים. הקצה שלו נמצא כ־1.0 מ׳ מקיר הדלת. בתא הקרוב לדלת: לחצנים, לחצן חירום, מפסקים ומיישרים. בתא השני (פתוח): מצברים וחיווט.',[0,.3,1]);\n// inner wall between the cabinet and the door: cable entry and white ducts\nconst dw=grp();{const zi=-WI+.02;box(.42,.46,.025,C.dark,2.0,.15,zi,dw);box(.34,.36,.03,mat(0x3a3530),2.0,.2,zi+.005,dw);\n for(let i=0;i<5;i++)box(.016,.8,.016,C.black,2.12+i*.025,.35,zi+.03,dw);\n box(.85,.07,.06,C.lining,2.0,.85,zi+.02,dw);box(.85,.07,.06,C.lining,2.0,1.15,zi+.02,dw);box(.08,.9,.06,C.lining,2.38,1.15,zi+.02,dw);box(.6,.07,.06,C.lining,2.05,1.98,zi+.02,dw);\n box(.16,.12,.06,C.lining,1.75,1.55,zi+.03,dw)}\nreg(dw,'פתח כבלים ותעלות','בין ארון החשמל לדלת: פתח מעבר כבלים נמוך עם כבלים שעולים לתעלות לבנות.',[.2,.25,1]);\n\n/* ---------- ceiling: soffit with grilles, lights, AC outlet ---------- */\nconst ac=grp(G.roof);box(3.13,.17,.45,C.lining,.865,IH-.18,-.78,ac);\nfor(const xc of[-.2,.9,2.0])for(let i=0;i<18;i++)box(.012,.1,.01,C.dark,xc-.27+i*.032,IH-.15,-.553,ac);\nbox(.6,.01,.26,C.steel,1.95,IH-.02,.1,ac);for(let i=0;i<7;i++)box(.56,.005,.012,C.dark,1.95,IH-.03,-.01+i*.036,ac);\nfor(const x of[1.5,.3]){box(1.1,.05,.12,C.steel,x,IH-.07,.08,G.roof);box(1.03,.025,.07,C.lamp,x,IH-.095,.08,G.roof)}box(.5,.05,.12,C.steel,-.95,IH-.07,.08,G.roof);box(.44,.025,.07,C.lamp,-.95,IH-.095,.08,G.roof);\nreg(ac,'תעלת מיזוג ותאורה','תעלה מונמכת לאורך התקרה עם תריסים, פתח פיזור מעל הכניסה ומנורות פלורסנט.',[.3,-.6,1]);\n\n/* ---------- three racks at the far end, as in the photos ---------- */\nconst RX=-XE+T+.35+.5,RB=.12; // 0.5 m passage behind the racks\nconst base=grp();box(.75,RB,2.04,C.lining,RX,0,-.15,base);for(const z of[-1.05,-.5,0,.5,.8])cyl(.05,.08,mat(0x6b5f55),RX+.3,.02,z,base,10);\nconst chk=new THREE.MeshStandardMaterial({color:0xb8bcc0,metalness:.6,roughness:.35,map:tex(128,128,(q,w,h)=>{q.fillStyle='#b8bcc0';q.fillRect(0,0,w,h);q.fillStyle='#8f9499';for(let y=4;y<h;y+=12)for(let x=(y/12%2)*6;x<w;x+=12){q.save();q.translate(x,y);q.rotate((x+y)%24?.6:-.6);q.fillRect(-4,-1,8,2);q.restore()}})});\nbox(.28,.06,.6,chk,RX+.5,0,-.82,base);\nconst HIT=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});\nfunction rk(z,units,lab,n,d){const g=grp();g.position.set(RX,RB,z);g.rotation.y=Math.PI/2;const w=.68,dp=.7,h=2.0;\n box(w,.06,dp,C.steel,0,0,0,g);for(const sx of[-1,1])for(const sz of[-1,1])box(.04,h,.04,C.steel,sx*(w/2-.02),0,sz*(dp/2-.02),g);\n box(.06,h,.03,C.steel,-w/2+.03,0,dp/2,g);box(.06,h,.03,C.steel,w/2-.03,0,dp/2,g);box(w,.12,.03,C.steel,0,h-.12,dp/2,g);box(w,.06,.03,C.steel,0,0,dp/2,g);\n box(w,.05,dp,C.steel,0,h-.05,0,g);box(.01,h,dp,C.steel,-w/2,0,0,g);box(.01,h,dp,C.steel,w/2,0,0,g);\n const f=new THREE.Mesh(new THREE.PlaneGeometry(w-.12,h-.2),rackMat2(units,lab));f.position.set(0,h/2-.03,dp/2-.04);g.add(f);\n let yy=RK.TOP,un=RK.U;for(const[t,k,nm='']of units){const hg=k*RK.u;if(t!=='gap'&&t!=='blank'){const hb=box(w-.12,hg/RK.H*1.8-.004,.03,HIT,0,1.87-(yy+hg)/RK.H*1.8+.002,dp/2-.03,g);hb.userData.label=(k>1?`U${un-k+1}–${un}`:`U${un}`)+' · '+(nm||MODEL[t]);hb.userData.rack=lab;hb.userData.desc=MODEL[t]+' · '+lab}yy+=hg;un-=k}\n reg(g,n,d,[1,.25,0]);return g}\n/* rack 1 = right (-z), rack 2 = middle, rack 3 = left (+z), as in the rack drawing; U37 */\nrk(-.83,[['cu',1,'פ.פ נחושת 1 CON AUX'],['cu',1,'פ.פ נחושת 2'],['cu',1,'פ.פ נחושת 3'],['brush',1,'פאנל שערות'],['fo',1,'פ.פ אופטי 1'],['fo',1,'פ.פ אופטי 2'],['brush',1,'פאנל שערות'],['fo',1,'פ.פ אופטי 3'],['fo',1,'פ.פ אופטי 4'],['brush',1,'פאנל שערות'],\n ['rtr',1,'נתב מש׳'],['sw',1,'מתג מש׳'],['blank',1],['rtr',1,'נתב ק.א'],['sw',1,'מתג ק.א'],['blank',1],['rtr',1,'נתב זיק'],['sw',1,'מתג זיק'],['blank',1],\n ['mx',1,'נתב ח.ר'],['swx',1,'מתג ח.ר A'],['swx',1,'מתג ח.ר B'],['blank',1],['srv',1,'שרת R6625'],['fw',1,'FW CP SG1590'],['blank',1],\n ['rtr',1,'נתב ש.הח'],['sw',1,'מתג ש.הח'],['blank',1],['fpr',1,'ש.הח F.P 2130'],['fpr',1,'נ.ר F.P 2130'],['blank',1],['rtr',1,'נתב נ.ר'],['sw',1,'מתג נ.ר'],['fo',1,'פ.פ אופטי 5'],['gap',2]],\n 'מסד 1','מסד 1','לפי טבלת המסדים: פ.פ נחושת ואופטי ופאנלי שערות למעלה. נתבי Cisco ISR 4431 ומתגי Cisco 9300 (מש׳, ק.א, זיק, ש.הח, נ.ר). ח.ר: נתב Juniper MX204 ושני מתגי Cisco 9300X. שרת Dell R6625, FW Check Point SG1590 ושני Firepower 2130. הקישו על יחידה לפרטיה.');\nrk(-.15,[['cu',1,'פ.פ נחושת 4'],['blank',1],['cu',1,'פ.פ נחושת 5'],['fo',1,'פ.פ אופטי 6'],['blank',1],['dev',1,'ר.המ 1'],['dev',1,'ר.המ 2'],['blank',1],\n ['rtr',1,'נתב ש.הא A'],['rtr',1,'נתב ש.הא B'],['blank',1],['sw',1,'מתג ש.הא A'],['sw',1,'מתג ש.הא B'],['blank',1],\n ['cu',1,'פ.פ נחושת 6'],['cu',1,'פ.פ נחושת 7 CON AUX'],['rs',1,'תשתית RS232'],\n ['dev',2,'ט ש.הח'],['blank',1],['dev',2,'ט ח.ר'],['blank',1],['dev',2,'ט נ.ר'],['blank',1],['dev',2,'ט ק.א'],['blank',1],['dev',2,'ט זיק'],['blank',1],['dev',2,'ט מש׳'],['gap',3]],\n 'מסד 2','מסד 2','לפי טבלת המסדים: פ.פ נחושת ואופטי, ר.המ 1 ו־2, נתבי ש.הא A/B (Cisco ISR 4431), מתגי ש.הא A/B (Cisco 9300), תשתית RS232 ושישה מכשירי ט של 2U. הקישו על יחידה לפרטיה.');\nrk(.53,[['fo',1,'פ.פ אופטי 7'],['blank',1],['cu',1,'פ.פ נחושת 8'],['blank',1],['cu',1,'פ.פ נחושת 9'],['blank',1],['dev',1,'ט גיבוי 1'],['blank',2],['dev',1,'ט גיבוי 2'],['gap',27]],\n 'מסד 3','מסד 3','לפי טבלת המסדים: פ.פ אופטי 7, פ.פ נחושת 8 ו־9, ט גיבוי 1 ו־2. החלק התחתון פנוי.');\n\n\n/* ---------- glass vitrine partition: exactly halfway between the desk end and the rack fronts ---------- */\n{const VX=dX0-.5,vit=grp();const gl=new THREE.MeshStandardMaterial({color:0xd5eef5,transparent:true,opacity:.22,roughness:.05,metalness:.2,depthWrite:false});\n const fr=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:.6,depthWrite:false});const al=mat(0xc8ccd0,{metalness:.6,roughness:.3});\n const top=IH-.22;for(const z of[-WI+.025,-.45,.45,WI-.025])box(.05,top,.05,al,VX,0,z,vit);\n box(.05,.06,W-.1,al,VX,0,0,vit);box(.06,.06,W-.1,al,VX,top-.03,0,vit);\n for(const[z0,z1,dx]of[[-WI,-.45,0],[-.45,.45,.03],[.45,WI,0]]){const g=box(.012,top-.1,z1-z0-.05,gl,VX+dx,.06,(z0+z1)/2,vit);g.userData.glass=1;const b=box(.014,.12,z1-z0-.05,fr,VX+dx,1.05,(z0+z1)/2,vit);b.userData.glass=1}\n box(.03,.5,.03,al,VX+.06,.8,.36,vit);\n reg(vit,'מחיצת ויטרינה','מחיצת זכוכית עם מסגרת אלומיניום, פס חלבי ודלת זכוכית באמצע. נמצאת 50 ס״מ מסוף השולחן, לפני המסדים.',[1,.3,.5])}\n\n\n/* ---------- completion items in the free space ---------- */\n\n\n\n/* ---------- roof: railing, lifting rings, hose reel, antennas ---------- */\nconst RY=IH+.08,rail=grp(G.roof);\nfor(const z of[-W/2+.03,W/2-.03]){box(L,.04,.04,C.sandD,0,RY+.45,z,rail);box(L,.03,.03,C.sandD,0,RY+.22,z,rail);for(let x=-L/2+.03;x<=L/2;x+=(L-.06)/8)box(.04,.47,.04,C.sandD,x,RY,z,rail)}\nfor(const x of[-L/2+.03,L/2-.03]){box(.04,.04,W,C.sandD,x,RY+.45,0,rail);box(.03,.03,W,C.sandD,x,RY+.22,0,rail);box(.04,.47,.04,C.sandD,x,RY,0,rail)}\nfor(const x of[-XE+.18,XE-.18])for(const z of[-ZP+.18,ZP-.18]){const r=new THREE.Mesh(new THREE.TorusGeometry(.09,.02,8,20),mat(0xb5655a));r.position.set(x,RY+.1,z);r.rotation.y=Math.PI/4;rail.add(r)}\n{const r=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.1,24),mat(0xf2c40f));r.rotation.x=Math.PI/2;r.position.set(-.8,RY+.62,ZP-.03);rail.add(r);cyl(.08,.12,C.dark,-.8,RY+.56,ZP-.03,rail)}\nreg(rail,'מעקה גג וטבעות הרמה','מסגרת מעקה על הגג, טבעות הרמה בפינות וגלגלת כבל צהובה.',[.6,.8,.8],false);\nconst roofEq=grp(G.roof);{const og=mat(0xf0a020,{roughness:.55}),gc=mat(0x9a9ea2,{metalness:.35,roughness:.45});\n for(const x of[1.75,-.6]){box(.75,.26,1.6,og,x,RY,-.25,roofEq);box(.77,.02,1.62,mat(0xd88a12),x,RY+.26,-.25,roofEq)}\n box(.62,.42,.48,gc,.75,RY,.55,roofEq);box(.64,.03,.5,mat(0x7c8085),.75,RY+.42,.55,roofEq);\n for(const dx of[-.24,.24]){box(.04,.1,.02,mat(0x2fd35a),.75+dx,RY+.28,.79,roofEq);box(.12,.04,.03,C.dark,.75+dx,RY+.36,.8,roofEq)}\n for(const dz of[-.25,.25])box(.03,.06,.14,C.dark,.75+(dz>0?.32:-.32),RY+.3,.55,roofEq)}\nreg(roofEq,'ציוד על הגג','לפי השרטוט: שני ארגזים כתומים לרוחב הגג וארגז ציוד אפור עם תפסים ירוקים, בתוך המעקה.',[.5,.9,.6],false);\n\nfor(const[x,z]of[[1.3,0],[-1.0,0]]){const p=new THREE.PointLight(0xfff3dd,.55,5);p.position.set(x,2.0,z);scene.add(p)}\n\n/* ---------- Tatra T815 6x6 (forward-control cab, off-road tyres); shelter on the bed, door end at the rear ---------- */\nconst truck=grp();let TNUM=null,TNUMS=[];{\n const KH=0x8f8a6b,kh=mat(KH,{roughness:.82}),khL=mat(0x9b9677,{roughness:.8}),khD=mat(0x6c684f,{roughness:.85}),blk=mat(0x1b1c1d,{roughness:.9}),\n  rub=mat(0x171717,{roughness:1}),stl=mat(0x55585a,{metalness:.55,roughness:.45}),gl=mat(0x1f2b33,{roughness:.08,metalness:.6}),\n  amb=new THREE.MeshBasicMaterial({color:0xf29b1d}),wl=new THREE.MeshBasicMaterial({color:0xf6f3e8}),red=new THREE.MeshBasicMaterial({color:0xc8201f});\n const GYT=-1.55,WR=.6;\n /* chassis: two rails, cross members, bed under the shelter */\n for(const z of[-.46,.46])box(8.1,.28,.12,blk,-1.85,-.66,z,truck);for(let x=-5.4;x<2.7;x+=.9)box(.1,.16,.92,blk,x,-.6,0,truck);\n box(6.35,.1,2.44,khD,-.53,-.36,0,truck);for(const z of[-1.2,1.2])box(6.35,.18,.05,khD,-.53,-.46,z,truck);\n /* off-road tyre: lathe profile + tread lugs, steel rim with nuts */\n const tp=[];for(let i=0;i<=12;i++){const a=-Math.PI/2+i/12*Math.PI;tp.push(new THREE.Vector2(.42+.18*Math.cos(a),.22*Math.sin(a)))}\n const tyreG=new THREE.LatheGeometry([new THREE.Vector2(.33,-.22),...tp,new THREE.Vector2(.33,.22)],32);\n function wheel(x,z){const w=new THREE.Group();w.position.set(x,GYT+WR,z);truck.add(w);\n  const t=new THREE.Mesh(tyreG,rub);t.rotation.x=Math.PI/2;w.add(t);\n  for(let i=0;i<22;i++){const q=i/22*Math.PI*2;for(const side of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.13,.06,.16),rub);\n    l.position.set(Math.cos(q+(side>0?.07:0))*(WR+.01),Math.sin(q+(side>0?.07:0))*(WR+.01),side*.1);l.rotation.z=q+Math.PI/2;w.add(l)}}\n  const rim=cyl(.31,.3,mat(0x2a2b2a,{roughness:.7}),0,0,0,w,24);rim.rotation.x=Math.PI/2;rim.position.y=0;const hub=cyl(.12,.36,khD,0,0,0,w,16);hub.rotation.x=Math.PI/2;\n  const sgn=Math.sign(z);for(let i=0;i<10;i++){const q=i/10*Math.PI*2;const n=cyl(.022,.05,stl,0,0,0,w,8);n.rotation.x=Math.PI/2;n.position.set(Math.cos(q)*.19,Math.sin(q)*.19,sgn*.17)}}\n const AX=[-4.85,.45,1.85];for(const x of AX)for(const z of[-1.02,1.02])wheel(x,z);\n /* fenders */\n for(const z of[-1.02,1.02]){const f=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.5,24,1,true,Math.PI*.5,Math.PI),blk);f.rotation.x=Math.PI/2;f.rotation.z=Math.PI/2;\n   f.position.set(-4.85,GYT+WR,z);f.material=new THREE.MeshStandardMaterial({color:0x1b1c1d,roughness:.9,side:THREE.DoubleSide});truck.add(f);\n   box(2.35,.05,.55,blk,1.15,GYT+WR+.72,z,truck);for(const x of[2.42])box(.03,.55,.45,blk,x,GYT+.25,z,truck)}\n /* fuel tank, air tanks, battery box, side guard */\n for(const z of[-1.0,1.0]){const t=cyl(.28,1.15,mat(0x5f6263,{metalness:.5,roughness:.35}),0,0,0,truck,24);t.rotation.z=Math.PI/2;t.position.set(-1.7,-.98,z);\n   for(const dx of[-.35,.35])box(.05,.6,.62,blk,-1.7+dx,-1.28,z,truck)}\n for(const z of[-.78,.78]){const a=cyl(.11,.8,stl,0,0,0,truck,14);a.rotation.z=Math.PI/2;a.position.set(-.5,-.88,z)}\n box(.55,.42,.5,blk,-2.75,-1.2,1.0,truck);for(const z of[-1.18,1.18])box(2.9,.05,.05,khD,-1.1,-1.1,z,truck);\n /* spare wheel standing upright behind the cab (as in the photo) + exhaust stack */\n {const sp=new THREE.Group();sp.position.set(-3.55,.15,-.55);truck.add(sp);const t=new THREE.Mesh(tyreG,rub);t.rotation.x=Math.PI/2;sp.add(t);\n  const r=cyl(.31,.3,mat(0x2a2b2a,{roughness:.7}),0,0,0,sp,20);r.rotation.x=Math.PI/2;box(.08,1.3,.08,blk,0,-.65,.25,sp);box(.08,1.3,.08,blk,0,-.65,-.25,sp)}\n cyl(.07,2.0,stl,-3.6,-.5,.98,truck,12);cyl(.09,.14,blk,-3.6,1.5,.98,truck,12);\n /* cab (Tatra T815-7): sand body, near-upright front, one large raked windshield */\n const SAND=mat(0xb3a982,{roughness:.78}),SANDd=mat(0x9e956f,{roughness:.8});\n const CX0=-5.95,CB=-.62,CW=2.42,CL=2.05;const sh=new THREE.Shape();\n sh.moveTo(0,0);sh.lineTo(0,1.06);sh.lineTo(.05,1.16);sh.lineTo(.21,2.04);sh.quadraticCurveTo(.24,2.16,.38,2.16);sh.lineTo(CL-.1,2.16);sh.quadraticCurveTo(CL,2.16,CL,2.05);sh.lineTo(CL,0);sh.lineTo(0,0);\n const cg=new THREE.ExtrudeGeometry(sh,{depth:CW-.2,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:5,curveSegments:10});cg.translate(0,0,-(CW-.2)/2);\n const cab=new THREE.Mesh(cg,SAND);cab.position.set(CX0,CB,0);truck.add(cab);\n const C=new THREE.Group();C.position.set(CX0,CB,0);truck.add(C);\n const tilt=Math.atan2(.16,.88);\n /* windshield: black rubber frame + glass */\n {const f=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.95),blk);f.position.set(.115,1.6,0);f.rotation.set(0,-Math.PI/2,0);f.rotateX(-tilt);f.translateZ(.105);C.add(f);\n  const w=new THREE.Mesh(new THREE.PlaneGeometry(2.18,.84),gl);w.position.set(.115,1.6,0);w.rotation.set(0,-Math.PI/2,0);w.rotateX(-tilt);w.translateZ(.11);C.add(w);\n  for(const z of[-.45,.45]){const wp=new THREE.Mesh(new THREE.BoxGeometry(.02,.55,.02),blk);wp.position.set(.0,1.34,z);wp.rotation.set(0,0,.9*(z>0?1:-1)*.0);wp.rotation.x=z>0?-.9:.9;C.add(wp)}}\n /* sun visor + beacon */\n box(.3,.05,2.2,blk,-.04,2.1,0,C);box(.16,.12,.16,amb,1.2,2.26,-.8,C);\n /* grille: horizontal black slats and round emblem */\n for(let i=0;i<3;i++)box(.02,.07,1.2,blk,-.1,.62+i*.13,0,C);\n {const e=cyl(.1,.03,SANDd,0,0,0,C,24);e.rotation.z=Math.PI/2;e.position.set(-.1,.98,0);const e2=cyl(.065,.035,blk,0,0,0,C,20);e2.rotation.z=Math.PI/2;e2.position.set(-.105,.98,0)}\n /* lower black front panel and bumper with headlight housings, amber corners, plate between the lights, steel step */\n box(.12,.48,CW+.16,blk,-.08,.04,0,C);box(.32,.36,CW+.2,blk,-.1,-.3,0,C);box(.34,.05,CW+.1,stl,-.12,.07,0,C);\n for(const z of[-.82,.82]){box(.04,.2,.48,mat(0x101112),-.27,-.24,z,C);for(const dz of[-.12,.1]){const l=cyl(.07,.04,wl,0,0,0,C,18);l.rotation.z=Math.PI/2;l.position.set(-.29,-.14,z+dz);\n   const r=cyl(.085,.03,stl,0,0,0,C,18);r.rotation.z=Math.PI/2;r.position.set(-.28,-.14,z+dz)}box(.04,.12,.16,amb,-.28,-.14,z*1.36,C);box(.04,.1,.14,amb,-.1,.4,z*1.43,C)}\n {const n={c:cv(160,48)};n.t=new THREE.CanvasTexture(n.c);TNUMS.push(n);plane(.34,.1,new THREE.MeshBasicMaterial({map:n.t}),-.275,-.3,0,-Math.PI/2,C)}\n /* doors: big window + small rear quarter window, seams, handle, black steps; mirrors on black arms */\n for(const z of[-1,1]){const zz=z*(CW/2+.105),ry=z>0?0:Math.PI;\n   plane(.98,.66,blk,.86,1.16,zz,ry,C);plane(.92,.6,gl,.86,1.19,zz+z*.002,ry,C);\n   plane(.36,.6,blk,1.62,1.16,zz,ry,C);plane(.3,.54,gl,1.62,1.19,zz+z*.002,ry,C);\n   box(.012,1.0,.012,mat(0x6f6849),.32,.62,zz,C);box(.012,1.0,.012,mat(0x6f6849),1.4,.62,zz,C);box(.14,.035,.03,blk,1.25,1.0,zz+z*.01,C);\n   for(const y of[-.62,-.32])box(.5,.04,.28,blk,.86,y,zz-z*.05,C);\n   box(.32,.035,.035,blk,.2,1.72,zz+z*.15,C);box(.05,.48,.22,blk,.12,1.35,zz+z*.33,C);box(.04,.2,.18,blk,.12,.92,zz+z*.3,C)}\n /* rear: lights, mudflaps */\n for(const z of[-1.05,1.05]){box(.05,.1,.22,red,2.5,-.42,z,truck);box(.04,.08,.12,amb,2.5,-.32,z,truck)}\n}\nfunction setTruck(on,num){truck.visible=on;const y=on?-1.55:-.3;if(window.__gr){__gr.position.y=y;__gh.position.y=y+.005}\n const n=String(num||'').replace(/\\D/g,'').slice(0,3);for(const o of TNUMS){const x=o.c.getContext('2d');x.fillStyle='#f5f3ea';x.fillRect(0,0,160,48);x.strokeStyle='#111';x.lineWidth=3;x.strokeRect(2,2,156,44);\n  x.fillStyle='#111';x.font='bold 36px Arial';x.textAlign='center';x.fillText(n||'',80,37);o.t.needsUpdate=true}\n const a=document.getElementById('tOn'),b=document.getElementById('tOff');if(a){a.classList.toggle('on',on);b.classList.toggle('on',!on)}const ti=document.getElementById('tNum');if(ti&&document.activeElement!==ti)ti.value=n}\nreg(truck,'משאית טטרה','משאית Tatra T815-7 6×6 שעליה יושבת התיבה: קבינה בצבע חול עם שמשה גדולה, פנסים בבית שחור ולוחית מספר בין הפנסים, צמיגי שטח, גלגל רזרבי, מכלי דלק ואוויר. צד הדלת של התיבה פונה לאחור.',[-1,.35,.9],false);\n\n/* ---------- ground ---------- */\nconst gr=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mat(0xc9cdd0,{roughness:1}));gr.rotation.x=-Math.PI/2;gr.position.y=-1.55;window.__gr=gr;scene.add(gr);\nconst gh=new THREE.GridHelper(30,30,0xa8adb2,0xb8bdc1);gh.position.y=-1.545;window.__gh=gh;scene.add(gh);\n\n/* ---------- UI: views, toggles, picking ---------- */\nconst tRoof=$('#tRoof'),tSide=$('#tSide'),tSpin=$('#tSpin');\nconst vis=(r,s)=>{tRoof.checked=G.roof.visible=!!r;tSide.checked=G.side.visible=!!s};\ntRoof.onchange=()=>G.roof.visible=tRoof.checked;tSide.onchange=()=>G.side.visible=tSide.checked;tSpin.onchange=()=>ctl.autoRotate=tSpin.checked;ctl.autoRotateSpeed=.8;\nlet tw=null;const V3=(a,b,c)=>new THREE.Vector3(a,b,c);\nfunction go(p,t,d=900){if(matchMedia('(prefers-reduced-motion:reduce)').matches){cam.position.copy(p);ctl.target.copy(t);return}tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:p,t1:t,s:performance.now(),d}}\nconst VIEWS={ext:()=>{vis(1,1);go(V3(7.5,3.2,9.5),V3(-1.6,.2,0))},cut:()=>{vis(0,0);go(V3(.6,6.8,-6.2),V3(-.5,.5,0))},top:()=>{vis(0,1);go(V3(0,9.5,.6),V3(0,0,0))},\n door:()=>{vis(1,1);go(V3(XE+2.4,1.55,.05),V3(-1,1.1,0))},desk:()=>{vis(0,0);go(V3(-.3,1.75,-.5),V3(1.2,1.15,.85))},racks:()=>{vis(0,0);go(V3(.9,1.6,.2),V3(-1.6,1.1,0))},\n power:()=>{vis(0,0);go(V3(2.05,1.7,1.05),V3(.85,1.0,-.85))},truck:()=>{vis(1,1);go(V3(-9.6,.9,3.4),V3(-5.2,-.2,0))}};\n$('#views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('#views .b').forEach(x=>x.classList.toggle('on',x===b));VIEWS[b.dataset.v]();hideCard()};\nlet sel=null;\nlet PICK=null,PICKO=null,STATE={},ROLE='user';\nconst keyOf=o=>({group:o.userData.rack||'הדמיה',name:o.userData.label});\nfunction paint(){if(!PICK)return;const st=STATE[PICK.group+'|'+PICK.name]||{},cs=$('#cs');\n cs.className=st.status||'';cs.textContent=st.status==='bad'?'❌ לא תקין'+(st.note?' – '+st.note:''):st.status==='ok'?'✅ תקין':'⏳ טרם נבדק';\n $('#card').classList.toggle('viewer',ROLE==='viewer');\n if(sel&&PICKO){scene.remove(sel);sel=new THREE.BoxHelper(PICKO,st.status==='bad'?0xd23b3b:st.status==='ok'?0x1f9d55:0xe8742b);scene.add(sel)}}\naddEventListener('message',e=>{const d=e.data||{};if(d.type!=='sim-state')return;STATE=d.statuses||{};ROLE=d.role||'user';document.getElementById('mastRow').hidden=ROLE==='viewer';if('mast' in d)setMast(d.mast==='rf');if(d.truck)setTruck(d.truck.on!==false,d.truck.num);paint()});\ndocument.getElementById('mUp').onclick=()=>parent.postMessage({type:'sim-mast',mast:'rf'},'*');document.getElementById('mDn').onclick=()=>parent.postMessage({type:'sim-mast',mast:'niuach'},'*');\nconst tsend=on=>parent.postMessage({type:'sim-truck',on,num:document.getElementById('tNum').value},'*');\ndocument.getElementById('tOn').onclick=()=>tsend(true);document.getElementById('tOff').onclick=()=>tsend(false);\ndocument.getElementById('tNum').oninput=e=>{e.target.value=e.target.value.replace(/\\D/g,'').slice(0,3);parent.postMessage({type:'sim-truck',num:e.target.value},'*')};\nconst send=st=>{if(!PICK)return;parent.postMessage({type:'sim-mark',group:PICK.group,name:PICK.name,status:st,note:$('#cn').value.trim()},'*');$('#cn').value=''};\n$('#mOk').onclick=()=>send('ok');$('#mBad').onclick=()=>send('bad');\nfunction hideCard(){$('#card').hidden=true;if(sel){scene.remove(sel);sel=null}PICK=null;PICKO=null}\nfunction show(o,focus){const r=REG.find(q=>q.o===o)||{n:o.userData.label,d:o.userData.desc,dir:new THREE.Vector3(1,.2,0),inside:true};$('#ct').textContent=r.n;$('#cd').textContent=r.d;$('#card').hidden=false;\n if(sel)scene.remove(sel);sel=new THREE.BoxHelper(o,0xe8742b);scene.add(sel);PICK=keyOf(o);if(r.n)PICK.name=r.n;PICKO=o;paint();\n if(focus){if(r.inside)vis(0,0);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()).length();go(c.clone().addScaledVector(r.dir,s*.85+.7),c);\n  document.querySelectorAll('#views .b').forEach(x=>x.classList.remove('on'))}}\n$('#cx').onclick=hideCard;\nconst ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;\nR.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);\nR.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const rc=R.domElement.getBoundingClientRect();\n mp.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);ray.setFromCamera(mp,cam);\n const hits=ray.intersectObjects(scene.children,true).filter(h=>{let o=h.object;while(o){if(!o.visible)return false;o=o.parent}return !(h.object.type==='LineSegments')&&!h.object.userData.glass});\n for(const h of hits){let o=h.object;while(o&&!o.userData.label)o=o.parent;if(o){show(o,false);return}if(!h.object.userData.label&&h.object!==gr&&h.object!==gh)break}hideCard()});\n$('#li').innerHTML=REG.map((r,i)=>`<button class=\"it\" data-i=\"${i}\">${r.n}<small>${r.d}<\/small><\/button>`).join('');\n$('#li').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('#list').hidden=true;show(REG[+b.dataset.i].o,true)};\n$('#openList').onclick=()=>$('#list').hidden=false;$('#lx').onclick=()=>$('#list').hidden=true;\n\nfunction size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?62:48;cam.updateProjectionMatrix()}\nconst ro=new ResizeObserver(size);ro.observe(stage);size();\ncam.position.set(7.5,3.2,9.5);ctl.target.set(-1.6,.2,0);\nlet lastB=0;\nfunction loop(now){requestAnimationFrame(loop);\n if(tw){const k=Math.min(1,(now-tw.s)/tw.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null}\n ctl.update();for(const f of anim)f(now/1000);if(now-lastB>380){lastB=now;for(const b of blinkers)b()}R.render(scene,cam)}\nrequestAnimationFrame(loop);$('#load').hidden=true;parent.postMessage({type:'sim-ready'},'*');\n}\n<\/script>\n<\/body>\n";
+/* simulation parts that already exist as regular checks in the container */
+const SIM_ALIAS = { 'אנטנת סרגון IP-20': ['סרגון IP-20', 'צלחת אנטנה'], 'דלת כניסה': ['כללי', 'דלת'], 'תורן': ['סרגון IP-20', 'תורן'], 'יחידת מיזוג חיצונית': ['כללי', 'מזגן'] };
+let simHub = null, simFrame = null;
+function simFind(c, group, name, create){
+  const al = group === 'הדמיה' && SIM_ALIAS[name];
+  let i = al ? c.items.find(x => x.group === al[0] && x.name.startsWith(al[1])) : null;
+  if (!i) i = c.items.find(x => x.group === group && x.name === name);
+  if (!i && create) { i = it(group, name); touch(i); c.items.push(i); }
+  return i;
+}
+function sendSimState(){
+  if (!simFrame || !simHub) return;
+  const c = S.containers.find(x => x.key === simHub); if (!c) return;
+  const st = {};
+  c.items.forEach(i => { if (i.group === 'הדמיה' || /^מסד /.test(i.group)) st[i.group + '|' + i.name] = { status: i.status, note: i.note }; });
+  Object.entries(SIM_ALIAS).forEach(([n, [g, p]]) => { const i = c.items.find(x => x.group === g && x.name.startsWith(p)); if (i) st['הדמיה|' + n] = { status: i.status, note: i.note }; });
+  simFrame.contentWindow.postMessage({ type: 'sim-state', role: ROLE, statuses: st, mast: c.mast, truck: { on: c.truckOn !== false, num: c.truckNo || '' } }, '*');
+}
+function openSim(c){
+  simHub = c.key;
+  const ov = document.getElementById('simOv');
+  document.getElementById('simTitle').textContent = `🧊 הדמיית תיבה – מכולת ${c.name}`;
+  if (!simFrame) { simFrame = document.createElement('iframe'); simFrame.title = 'הדמיית תיבה'; ov.appendChild(simFrame); simFrame.srcdoc = SIM_HTML; }
+  ov.classList.remove('hidden'); sendSimState();
+}
+document.getElementById('simClose').addEventListener('click', () => document.getElementById('simOv').classList.add('hidden'));
+/* one place that marks a part: inspector, role, history, recurring, closing dialog, mood, WhatsApp/mail offer */
+function markItem(c, i, st, note){
+  if (ROLE === 'viewer') { toast('👁️ מצב צפייה בלבד – אין אפשרות לשנות'); return; }
+  if (!needInspector()) return;
+  cur = S.containers.indexOf(c);
+  if (st === 'ok' && i.status === 'bad') { if (note) i.note = note; return openClose(i); }
+  const pB = readiness(c), before = i.status;
+  if (note) i.note = note;
+  if (st === 'bad' && before === 'bad') { touch(i); save(); keepScroll(renderDetail); return; }
+  i.status = st; stamp(c, [i], [before]);
+  const r = recurInfo(i);
+  toast(st === 'ok' ? `✅ ${esc(i.name)} – תקין` : `${r ? '🔁 <b>תקלה חוזרת!</b>' : '❌ <b>נפתחה תקלה</b>'}<br>${esc(i.name)}${i.note ? ' – ' + esc(i.note) : ''}`);
+  if (r && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  updateFaultBadge(); keepScroll(renderDetail); checkMood(c, pB); maybeOfferSend();
+}
+addEventListener('message', e => {
+  if (!simFrame || e.source !== simFrame.contentWindow) return;
+  const d = e.data || {};
+  if (d.type === 'sim-ready') return sendSimState();
+  if (d.type === 'sim-mast' && ['rf', 'niuach'].includes(d.mast)) {
+    if (ROLE === 'viewer') { toast('👁️ מצב צפייה בלבד – אין אפשרות לשנות'); return sendSimState(); }
+    const c = S.containers.find(x => x.key === simHub); if (!c) return;
+    c.mast = d.mast; c.cfgAt = Date.now(); save(); keepScroll(renderDetail);
+    toast(d.mast === 'rf' ? '⬆️ התורן הורם – RF' : '⬇️ התורן הורד – ניוח'); return;
+  }
+  if (d.type === 'sim-truck') {
+    if (ROLE === 'viewer') return sendSimState();
+    const c = S.containers.find(x => x.key === simHub); if (!c) return;
+    if (typeof d.on === 'boolean') c.truckOn = d.on;
+    if (typeof d.num === 'string') c.truckNo = d.num.replace(/\D/g, '').slice(0, 3);
+    saveLocal(); sendSimState(); return;
+  }
+  if (d.type !== 'sim-mark' || !['ok', 'bad'].includes(d.status)) return;
+  const c = S.containers.find(x => x.key === simHub); if (!c) return;
+  const i = simFind(c, String(d.group || ''), String(d.name || ''), true);
+  markItem(c, i, d.status, String(d.note || '').slice(0, 300));
+  sendSimState();
 });
 
 function card_stamp(i){
   const el = document.querySelector(`[data-stamp="${i.id}"]`);
-  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + histHTML(i);
+  if (el) el.innerHTML = (i.by ? `נבדק ע"י <b>${esc(i.by)}</b> · ${fmt(i.at)}` : '') + recurHTML(i) + fixHTML(i) + histHTML(i);
   const c = S.containers[cur], l = document.getElementById('cLast');
   if (l) l.innerHTML = `בדיקה אחרונה: <b>${esc(c.lastBy)}</b> · ${fmt(c.lastAt)}`;
 }
-function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); }
+/* ---- closing a fault: technician + explanation are required ---- */
+let closing = null;
+function openClose(i){
+  closing = i;
+  const f = document.getElementById('closeForm');
+  f.tech.value = S.meta.inspector || ''; f.fix.value = '';
+  document.getElementById('closeWhat').textContent = `${i.name} – מכולת ${S.containers[cur].name} · פתוחה מ-${fmtD(openSince(i))}`;
+  document.getElementById('closeDlg').showModal();
+}
+document.getElementById('closeDlg').addEventListener('close', () => {
+  const dlg = document.getElementById('closeDlg'), f = document.getElementById('closeForm');
+  const i = closing; closing = null;
+  if (!i || dlg.returnValue !== 'save') return;
+  const tech = f.tech.value.trim(), fix = f.fix.value.trim();
+  if (!tech || !fix) return;
+  if (!S.meta.inspector) S.meta.inspector = tech;
+  const pB = readiness(S.containers[cur]);
+  i.status = 'ok'; stamp(S.containers[cur], [i], ['bad'], { tech, fix });
+  checkMood(S.containers[cur], pB);
+  keepScroll(renderDetail); updateFaultBadge();
+  toast(`✅ <b>התקלה נסגרה</b><br>${esc(i.name)} · ${esc(tech)}`);
+  setTimeout(maybeOfferSend, 2500);
+});
+/* =================== voice (speech-to-text, Hebrew) ===================
+   Uses the phone's built-in speech recognition (Chrome on Android, Safari on iPhone).
+   Say "תקין" or "לא תקין" and then describe the fault, e.g. "לא תקין המסך לא נדלק". */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) document.documentElement.classList.add('no-voice');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const vEl = id => document.getElementById(id);
+let rec = null, vCancelled = false;
+/* one listening step on the voice screen; shows the words live while the soldier talks */
+function hear(step, question, hint){
+  return new Promise((resolve, reject) => {
+    if (!SR) return reject('unsupported');
+    const dlg = vEl('voiceDlg');
+    vEl('vStep').textContent = step; vEl('vQ').textContent = question; vEl('vHint').textContent = hint || '';
+    vEl('vLive').textContent = 'מקשיב… דבר עכשיו'; vEl('vLive').classList.remove('err'); vEl('vMic').classList.remove('idle');
+    vEl('vDone').textContent = 'סיימתי לדבר';
+    if (!dlg.open) dlg.showModal();
+    let heard = '', done = false;
+    const finish = (fn, v) => { if (done) return; done = true; vEl('vMic').classList.add('idle'); fn(v); };
+    rec = new SR(); rec.lang = 'he-IL'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); vEl('vLive').textContent = heard || '…'; };
+    rec.onerror = e => finish(reject, e.error);
+    rec.onend = () => { rec = null; vCancelled ? finish(reject, 'aborted') : finish(resolve, heard); };
+    try { rec.start(); } catch { finish(reject, 'start'); }
+  });
+}
+const VOICE_ERR = {
+  'not-allowed': 'אין הרשאה למיקרופון. אשר גישה למיקרופון לאתר הזה בהגדרות הדפדפן ונסה שוב.',
+  'service-not-allowed': 'הדפדפן חוסם את זיהוי הדיבור. פתח את האפליקציה ב-Chrome (אנדרואיד) או ב-Safari (אייפון).',
+  'network': 'זיהוי הדיבור לא זמין: אין אינטרנט, או שהדפדפן הזה לא תומך בו.',
+  'no-speech': 'לא נשמע דיבור. דבר קרוב לפלאפון ונסה שוב.',
+  'audio-capture': 'לא נמצא מיקרופון בפלאפון.',
+  'unsupported': 'הדפדפן הזה לא תומך בזיהוי דיבור. פתח ב-Chrome (אנדרואיד) או ב-Safari (אייפון).',
+  'no-match': 'לא זוהה "תקין" או "לא תקין". נסה שוב.',
+  'start': 'לא ניתן להפעיל את המיקרופון. נסה שוב.',
+};
+function voiceError(err){
+  const dlg = vEl('voiceDlg'); if (!dlg.open) dlg.showModal();
+  vEl('vStep').textContent = '🎤 לא הצליח'; vEl('vQ').textContent = '';
+  vEl('vLive').textContent = VOICE_ERR[err] || ('שגיאה: ' + err); vEl('vLive').classList.add('err'); vEl('vMic').classList.add('idle');
+  vEl('vHint').textContent = 'אפשר תמיד להקליד, או ללחוץ על המיקרופון שבמקלדת של הפלאפון.';
+  vEl('vDone').textContent = 'סגור';
+}
+const closeVoice = () => { const d = vEl('voiceDlg'); if (d.open) d.close(); };
+vEl('vDone').addEventListener('click', () => { if (rec) rec.stop(); else closeVoice(); });
+vEl('vCancel').addEventListener('click', () => { vCancelled = true; if (rec) rec.abort(); closeVoice(); });
+vEl('voiceDlg').addEventListener('cancel', () => { vCancelled = true; if (rec) rec.abort(); });
+
+/* "לא תקין …" / "תקול …" / "שבור …" -> faulty; "תקין …" / "עובד …" -> OK */
+function parseVoice(text){
+  const t = text.replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
+  const bad = t.match(/^(לא תקינה?|לא תקין|לא עובדת?|תקולה?|שבורה?|תקלה)\s*(.*)$/);
+  if (bad) return { status: 'bad', rest: /^לא תקי/.test(bad[1]) ? bad[2].trim() : t };   // "שבורה הידית" keeps the whole sentence
+  const ok = t.match(/^(תקינה?|עובדת?|בסדר|תקין)\s*(.*)$/);
+  if (ok) return { status: 'ok', rest: ok[2].trim() };
+  return { status: null, rest: t };
+}
+/* write into this part's fault line */
+function setNote(i, text){
+  i.note = i.note ? i.note + ' ' + text : text; touch(i); save();
+  const inp = document.querySelector(`[data-note="${i.id}"]`);
+  if (inp) { inp.value = i.note; const box = inp.closest('[data-notebox]'); if (box) box.classList.remove('hidden'); }
+}
+/* step 1: "תקין" / "לא תקין"  ->  step 2: what exactly is the fault (or what was fixed) */
+async function voiceMark(i){
+  if (!needInspector()) return;
+  vCancelled = false;
+  try {
+    let v = { status: null };
+    for (let n = 0; n < 2 && !v.status; n++) {
+      const said = await hear(`שלב 1 מתוך 2 · ${i.name}`, 'תקין או לא תקין?', 'אמור: "תקין" או "לא תקין"');
+      v = parseVoice(said);
+      if (!v.status && n === 0) { vEl('vLive').textContent = `נשמע: "${said}" – לא זוהה, נסה שוב`; await sleep(1200); }
+    }
+    if (!v.status) return voiceError('no-match');
+    const card = document.querySelector(`.item[data-id="${i.id}"]`);
+    if (v.status === 'bad') {
+      if (i.status !== 'bad') card.querySelector('.sw [data-st="bad"]').click();
+      let desc = v.rest;
+      if (!desc) { await sleep(300); desc = await hear('שלב 2 מתוך 2 · ' + i.name, 'מהי בדיוק התקלה?', 'לדוגמה: "המסך לא נדלק", "הידית שבורה"'); }
+      closeVoice();
+      if (desc) setNote(i, desc);
+      toast(`🎤 <b>לא תקין</b> – ${esc(i.name)}${desc ? `<br>${esc(desc)}` : ''}`);
+    } else if (i.status === 'bad') {
+      let fix = v.rest;
+      if (!fix) { await sleep(300); fix = await hear('שלב 2 מתוך 2 · סגירת תקלה', 'מה תוקן?', 'הסבר הטכנאי, לדוגמה: "הוחלף ספק כוח"'); }
+      closeVoice(); openClose(i);
+      if (fix) vEl('closeForm').fix.value = fix;
+    } else {
+      closeVoice();
+      if (i.status !== 'ok') card.querySelector('.sw [data-st="ok"]').click();
+      toast(`🎤 <b>תקין</b> – ${esc(i.name)}`);
+    }
+  } catch (err) { if (err !== 'aborted') voiceError(err); }
+}
+async function dictateNote(i){
+  vCancelled = false;
+  try { const t = await hear(i.name, 'תאר את התקלה', 'דבר, והטקסט ייכתב בשורת התקלה'); closeVoice(); if (t) setNote(i, t); }
+  catch (err) { if (err !== 'aborted') voiceError(err); }
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-dictatefix]')) return;
+  vCancelled = false;
+  try { const t = await hear('סגירת תקלה', 'מה תוקן?', 'הסבר הטכנאי'); closeVoice();
+    const ta = vEl('closeForm').fix; if (t) ta.value = (ta.value ? ta.value + ' ' : '') + t; }
+  catch (err) { if (err !== 'aborted') voiceError(err); }
+});
+window.parseVoice = parseVoice;
+
+function keepScroll(fn){ const y = scrollY; fn(); scrollTo(0, y); if (window.applyRole) applyRole(); if (window.sendSimState) sendSimState(); }
 
 /* =================== live sync UI (Firebase) =================== */
 const TEAM_KEY = 'ctr5252_team';
@@ -932,8 +1690,10 @@ let pendingRender = false;
 const typing = () => { const a = document.activeElement; return (a && a.matches('input,textarea,select') && a.closest('#detail,#report')) || document.getElementById('addDlg').open; };
 function rerender(){
   if (typing()) { pendingRender = true; return; }
-  const v = ['home','detail','report'].find(v => !document.getElementById(v).classList.contains('hidden'));
-  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : renderReport());
+  const v = ['home','detail','report','faults','dash','search'].find(v => !document.getElementById(v).classList.contains('hidden'));
+  keepScroll(() => v === 'home' ? renderHome() : v === 'detail' ? renderDetail() : v === 'faults' ? renderFaults() : v === 'dash' ? renderDash() : v === 'search' ? renderSearchResults() : renderReport());
+  updateFaultBadge();
+  sendSimState();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
 document.getElementById('addDlg').addEventListener('close', () => setTimeout(() => { if (pendingRender && !typing()) { pendingRender = false; rerender(); } }, 80));
@@ -1073,9 +1833,9 @@ function download(name, content, type){
 function exportCsv(){
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [['דוח בדיקות פלגה קלה 5252'], ['בודק אחרון', S.meta.lastBy || S.meta.inspector], ['מועד בדיקה אחרונה', fmt(S.meta.lastAt)], [],
-    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת']];
+    ['מכולה','מיקום','רכיב','S/N','מצב','הערה','נבדק ע"י','מועד','תקלה חוזרת','הסבר סגירת תקלה']];
   S.containers.forEach(c => c.items.forEach(i => lines.push([c.name, i.group, i.name, i.hasSN ? i.sn : '',
-    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : ''])));
+    i.status === 'ok' ? 'תקין' : i.status === 'bad' ? 'לא תקין' : 'לא נבדק', i.note, i.by || '', fmt(i.at), recurInfo(i) ? `כן – ${recurInfo(i).count} תקלות בחודשיים` : '', lastFix(i) ? lastFix(i).fix : ''])));
   download(`דוח_בדיקות_5252_${S.meta.date}.csv`, '﻿' + lines.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
@@ -1098,6 +1858,69 @@ document.addEventListener('click', async e => {
   installEvt.prompt(); await installEvt.userChoice; installEvt = null; renderHome();
 });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* =================== lock screen =================== */
+/* entry code = tomorrow's date as DDMMYYYY (on 03.12.2026 the code is 04122026); asked again every time the app is opened */
+function entryCode(){ const d = new Date(); d.setDate(d.getDate() + 1);
+  return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + d.getFullYear(); }
+const lockEl = document.getElementById('lock');
+document.getElementById('lockEmb').src = EMB_UNIT;
+/* ---- roles: soldier = tomorrow's date, admin / viewer = fixed passwords (stored only as hashes) ---- */
+const ADMIN_H = 'eed63e270e0bacae5935ad71becb1193c501aa376a0e7aef5a8694b8994b3ddd';
+const VIEW_H  = '5d45375cc25050533272047a027b5bde9e2ebd260b9e4915e89247aaea866d6b';
+const ROLE_KEY = 'ctr5252_role';
+let ROLE = sessionStorage.getItem(ROLE_KEY) || 'user';
+async function sha(t){ if (!crypto.subtle) return '';
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const ROLE_LBL = { admin: '👑 מנהל', user: '🪖 בודק', viewer: '👁️ צופה בלבד' };
+function applyRole(){
+  document.documentElement.dataset.role = ROLE;
+  document.getElementById('roleBadge').textContent = ROLE_LBL[ROLE];
+  if (ROLE === 'viewer') document.querySelectorAll('#detail input, #detail textarea, #report input:not(#teamCode), #report textarea, #closeForm textarea, #closeForm input').forEach(e => { e.readOnly = true; });
+}
+const ADMIN_SEL = '#addItem,[data-edit],[data-del],[data-rename],#resetC,#doNew,#doRestore,#emb';   // soldier may set RF/ניוח and fiber links
+const WRITE_SEL = ADMIN_SEL + ',[data-mast],[data-linkto],[data-linkall],.sw button,[data-allok],[data-voice],[data-dictate],[data-dictatefix],#doImport,#closeForm [value="save"]';
+/* runs before every other click handler: blocks what this role may not do */
+document.addEventListener('click', e => {
+  if (ROLE === 'admin') return;
+  const t = e.target.closest(ROLE === 'viewer' ? WRITE_SEL : ADMIN_SEL); if (!t) return;
+  e.stopPropagation(); e.preventDefault();
+  toast(ROLE === 'viewer' ? '👁️ מצב צפייה בלבד – אין אפשרות לשנות' : '🔒 שינוי רכיבים והגדרות – למנהל בלבד');
+}, true);
+document.addEventListener('beforeinput', e => {
+  if (ROLE !== 'viewer') return;
+  if (e.target.closest('#lockCode, #sQ, #teamCode, #sFrom, #sTo')) return;
+  e.preventDefault();
+}, true);
+document.getElementById('roleBadge').addEventListener('click', () => {
+  if (!confirm('להחליף משתמש? תתבקש להזין קוד כניסה מחדש.')) return;
+  sessionStorage.removeItem('ctr5252_unlocked'); sessionStorage.removeItem(ROLE_KEY);
+  document.getElementById('lockCode').value = ''; document.getElementById('lockErr').textContent = '';
+  lockEl.classList.remove('hidden'); setTimeout(() => document.getElementById('lockCode').focus(), 200);
+});
+
+async function tryUnlock(){
+  const inp = document.getElementById('lockCode'), v = inp.value.trim();
+  let role = v === entryCode() ? 'user' : null;
+  if (!role) { const h = await sha('pk5252|' + v); role = h === ADMIN_H ? 'admin' : h === VIEW_H ? 'viewer' : null; }
+  if (role) {
+    ROLE = role; sessionStorage.setItem(ROLE_KEY, role); applyRole(); keepScroll(() => {});
+    if (!document.getElementById('detail').classList.contains('hidden')) renderDetail();
+    toast(`${ROLE_LBL[role]} – ברוך הבא`);
+    sessionStorage.setItem('ctr5252_unlocked', entryCode());
+    lockEl.classList.add('hidden'); FLY_START = Date.now();
+    document.querySelectorAll('.side-emb').forEach(e => { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; });
+    if (!document.getElementById('home').classList.contains('hidden')) renderHome();
+  } else {
+    document.getElementById('lockErr').textContent = 'קוד שגוי';
+    lockEl.classList.remove('shake'); void lockEl.offsetWidth; lockEl.classList.add('shake'); inp.select();
+  }
+}
+document.getElementById('lockGo').addEventListener('click', tryUnlock);
+document.getElementById('lockCode').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+window.applyRole = applyRole; applyRole();
+if (sessionStorage.getItem('ctr5252_unlocked') === entryCode()) lockEl.classList.add('hidden');
+else setTimeout(() => document.getElementById('lockCode').focus(), 300);
 
 syncStatus(localStorage.getItem(TEAM_KEY) ? 'connecting' : 'off');
 show('home');
@@ -1132,7 +1955,7 @@ const J = o => JSON.stringify(o);
 const norm = (x, ckey, ord) => ({ ckey, group: x.group || '', name: x.name || '', hasSN: !!x.hasSN, sn: x.sn || '',
   status: x.status || null, note: x.note || '', by: x.by || '', at: x.at || '', mt: x.mt || 0, hist: x.hist || [], ord });
 const contDoc = c => ({ lastBy: c.lastBy || '', lastAt: c.lastAt || '', name: c.name || '', mast: c.mast || '', links: window.linksDoc(c), cfgAt: c.cfgAt || 0 });
-const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '' });
+const metaDoc = () => ({ lastBy: A.S.meta.lastBy || '', lastAt: A.S.meta.lastAt || '', notes: A.S.meta.notes || '', waPhone: A.S.meta.waPhone || '' });
 function localMap(){ const m = {}; A.S.containers.forEach(c => c.items.forEach((i, k) => { m[i.id] = norm(i, c.key, k); })); return m; }
 const col = n => collection(db, 'teams', team, n);
 const ref = (n, id) => doc(db, 'teams', team, n, id);
@@ -1186,9 +2009,10 @@ function mergeContainers(docs){
 }
 function mergeMeta(x){
   const m = A.S.meta, dirty = syncedM && J(metaDoc()) !== syncedM;
-  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '' };
+  const cloud = { lastBy: x.lastBy || '', lastAt: x.lastAt || '', notes: x.notes || '', waPhone: x.waPhone || '' };
   if (cloud.lastAt && (!m.lastAt || cloud.lastAt >= m.lastAt)) { m.lastBy = cloud.lastBy; m.lastAt = cloud.lastAt; }
   if (!dirty && (cloud.notes || syncedM)) m.notes = cloud.notes;
+  if (!dirty && cloud.waPhone) m.waPhone = cloud.waPhone;
   syncedM = J(cloud);
   return J(metaDoc()) !== syncedM;
 }
