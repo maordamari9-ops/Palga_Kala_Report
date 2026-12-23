@@ -1,7 +1,7 @@
 /* Offline support for the 5252 inspection app.
    Page: network first (so a new version arrives when online), cache fallback when offline.
    Other files: cache first. Bump VERSION when you upload new icons/manifest. */
-const VERSION = 'v2';
+const VERSION = 'v5';
 const CACHE = 'insp5252-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
